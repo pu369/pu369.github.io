@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Polkadot - pu369.com" />
+    <title>Polkadot - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Polkadot</h2>
+				<img src="/img/polkadot.gif" alt="Polkadot">
+					<pre class="coin-code"><code>#pip install substrate-interface
+from substrateinterface import Keypair
+
+# 1. BIP39
+mnemonic = Keypair.generate_mnemonic()
+
+# 2. mnemonic-&gt;keypair(default SR25519)
+keypair = Keypair.create_from_mnemonic(mnemonic)
+
+print("address(SS58):", keypair.ss58_address)
+print("mnemonic:", mnemonic)
+print("private key (Hex):", keypair.private_key.hex())</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Polkadot was proposed in 2016 by Gavin Wood, who had co-founded Ethereum, written the yellow paper describing its virtual machine and served as its chief technology officer before leaving to build something else. Wood, with Robert Habermeier and Peter Czaban of the Web3 Foundation, argued that interoperability would not come from bridges bolted between isolated chains but from a shared layer that many purpose-built chains could attach to. The work split along clear lines: the Web3 Foundation, registered in Switzerland, raised money and stewarded the project, while Parity Technologies, a company Wood also founded, wrote the protocol software and the toolkit other teams use to build their own chains.</p>
+				<p>The architecture is the goal. A relay chain sits in the middle and deliberately runs no applications of its own; parachains connect to it and inherit its security, so a new network does not have to recruit its own validators from nothing. Two consensus mechanisms divide the labor, one producing blocks and another finalizing them so that confirmed history cannot quietly be reversed, and participation runs on nominated proof of stake, where holders bond coins to validators they trust. The practical consequence for a beginner is that value sits in several ledgers at once: coins on the relay chain, on the shared asset chain, or on a parachain are different balances even when the address string looks the same.</p>
+				<h3>History</h3>
+				<p>Two token sales in 2017 funded the build, and a string of proof of concept releases followed before the network reached its mainnet phase in mid 2020. Launch was deliberately staged: the foundation ran the chain at first, then opened staking and validation to strangers, and only later enabled transfers, which is why early balances sat frozen for months by design. Parachains themselves waited until auctions began in late 2021, when projects raised bonded coins from supporters to win long-term blockspace, and that crowdloan boom defined the next two years of the ecosystem.</p>
+				<p>Operationally the network is young and says so. In May 2021 a routine validator election produced more work than the node software could hold in memory, and the chain stopped for around seventy minutes until operators rolled back to an earlier release, a plain demonstration that coordinated human action still sat underneath the automation. The most consequential shift came in 2023, when a governance system called OpenGov replaced the council and technical committee with open referenda and a merit based technical Fellowship, and when the Polkadot 2.0 plan proposed to end long lease auctions. Agile Coretime went live in September 2024 and sells blockspace in shorter, priced periods instead, which is closer to renting a server than winning a bid.</p>
+				<p>Governance and funding now both run through that same on-chain machinery. Any holder can submit a proposal, voting power scales with how long coins are locked, and every treasury payment, from a translation tool to a client upgrade, passes through a public ballot, with the treasury fed by fees and issuance. The 2025 and 2026 rounds of referenda tightened staking rules, shortened unbonding waits, and pushed block times below two seconds while folding an Ethereum compatible engine in alongside the native contract platform. They also refused money to well-known open-source teams and the Web3 Foundation stepped back from services it had previously run, which started an argument about who maintains public infrastructure once a funder stops paying.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The snippet generates a keypair, and the public half arrives as an SS58 address, a short string that begins with a prefix chosen by the network rather than by you. The same underlying key looks different on Polkadot, where addresses generally start with 1, on the Kusama canary network, and on a generic Substrate test chain, where the same account often starts with 5. That is a feature when you switch networks in a wallet and a trap when you paste an address into the wrong field, so check the network name before copying. To read a balance, put the address into a relay chain explorer such as Subscan, or open the Polkadot.js apps interface, and you will see transfers, staked amounts, locks from governance votes and any pending referenda tied to the account.</p>
+				<p>The options range from running a node yourself, which is operator work, through browser extension wallets and the Polkadot.js web interface used for staking and voting, to hardware devices that hold the key offline, to an exchange account where the company signs for you. Two Polkadot specifics catch people out. Transfers on the relay chain carry an optional memo field, and some exchanges give every customer the same deposit address and rely on that memo to work out whose money arrived, so if the deposit page shows one, fill it in exactly or expect a support ticket. Separately, an account whose free balance falls below the network's minimum keeps no place in the ledger at all: it is removed, and any remaining value with it, so never drain an address to zero in a final transfer. And as with every chain here, the private key or seed phrase is the money, and a website asking for it is asking to spend it.</p>
+				<h3>Check Polkadot Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://polkadot.subscan.io" target="_blank" rel="noopener noreferrer">https://polkadot.subscan.io</a> - DOT balances, transfers and staking</li>
+					<li><a href="https://polkadot.js.org/apps" target="_blank" rel="noopener noreferrer">https://polkadot.js.org/apps</a> - balance view for any DOT address</li>
+					<li><a href="https://assethub-polkadot.subscan.io" target="_blank" rel="noopener noreferrer">https://assethub-polkadot.subscan.io</a> - Asset Hub balances including USDT</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://www.polkadot.com" target="_blank" rel="noopener noreferrer">Official website</a></li>
+					<li><a href="https://docs.polkadot.com" target="_blank" rel="noopener noreferrer">Documentation</a></li>
+					<li><a href="https://polkadot.js.org/apps" target="_blank" rel="noopener noreferrer">Polkadot.js apps web interface</a></li>
+					<li><a href="https://polkadot.subscan.io" target="_blank" rel="noopener noreferrer">Subscan block explorer</a></li>
+					<li><a href="https://polkadot.subsquare.io" target="_blank" rel="noopener noreferrer">OpenGov proposal tracker</a></li>
+					<li><a href="https://github.com/paritytech/polkadot-sdk" target="_blank" rel="noopener noreferrer">Source code for the protocol</a></li>
+					<li><a href="https://web3.foundation" target="_blank" rel="noopener noreferrer">Web3 Foundation</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

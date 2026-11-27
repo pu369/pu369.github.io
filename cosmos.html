@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Cosmos - pu369.com" />
+    <title>Cosmos - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Cosmos</h2>
+				<img src="/img/cosmos.png" alt="Cosmos">
+					<pre class="coin-code"><code>from cosmospy import generate_wallet
+
+wallet = generate_wallet()
+
+print("address:", wallet["address"])
+print("mnemonic:", wallet["seed"])
+print("private_key (hex):", wallet["private_key"].hex())
+print("public_key (hex):", wallet["public_key"].hex())</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Cosmos is a project about connecting chains rather than about building one chain. Its foundation is Tendermint, a Byzantine fault tolerant consensus engine described in a 2014 paper by Jae Kwon and Ethan Buchman, which lets a known set of validators agree on blocks and finalize them in a couple of seconds with no chance of reversal. Kwon and Buchman then published the Cosmos whitepaper, which proposed a network of many application specific blockchains, each sovereign, each with its own validators and its own token, joined by a standardized messaging layer called the Inter Blockchain Communication protocol, usually shortened to IBC. A Swiss nonprofit, the Interchain Foundation, ran a public token sale in 2017 to fund the work, and the first chain built from the design, the Cosmos Hub, went live on March 14, 2019 with ATOM as its staking token.</p>
+				<p>The problem being addressed was the limit of a single general purpose computer. In the Cosmos view, an application that needs its own block space, fee economics and governance should not have to share one chain with everyone else. It should run its own blockchain using the Cosmos SDK, a framework that assembles a chain out of modules, and it should talk to other chains through IBC. That is why the usual description is an internet of sovereign blockchains: every network is independent, upgrades itself without asking permission, and carries its own security. There is no central smart contract platform in the design, and the Hub is one peer among many that happens to specialize in staking, governance and routing.</p>
+				<h3>History</h3>
+				<p>The launch itself was staged deliberately. The chain started without transfers, holders voted to enable them, and staking came later, a pattern intended to keep a young network from carrying large value on the first day. For about two years chains connected mainly through bridges, until the Stargate upgrade in February 2021 bundled IBC and let assets move directly between independent chains for the first time. Interchain Accounts followed in 2022, letting one chain control an account on another.</p>
+				<p>Two further changes explain the ecosystem's shape. The consensus engine that began as Tendermint Core was forked and renamed CometBFT, now maintained by a separate company with backing from the Interchain Foundation, while the original firm that commercialized Tendermint renamed itself Ignite. Then, late in 2022, the Hub adopted a package of reforms known as Atom 2.0 that widened the validator set toward 180 active seats and reworked issuance, aimed at turning the Hub into a provider of security. That idea shipped in 2023 as Interchain Security, in which the Hub's validators also secure consumer chains, and Neutron and Stride were the first networks to use it.</p>
+				<p>Governance today is on chain and paid for by the network itself. A proposal on the Hub requires a deposit of ATOM, holders and their delegates vote, an unsuccessful deposit is burned, and a community pool funded by issuance and fees is spent through the same process. Core development is financed largely by the Interchain Foundation's remaining holdings and by grant programs, while surrounding firms earn revenue from tooling, wallets and validation. The risks of shared security were demonstrated in September 2026, when an exploited governance process on Neutron, a consumer chain protected by the Hub, allowed an attacker to move roughly 1.2 million ATOM. Cosmos Hub validators halted the chain for about a day to contain the loss and placed the recovered funds under a small multisig while the community decided what to do next.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The snippet on this page uses cosmospy to generate a wallet and prints four items: an address beginning with cosmos1, a mnemonic phrase, a private key and a public key. Only the address is for public use. Type it into a Cosmos block explorer, where Mintscan is the most widely used, and you get the balance, the transaction history, the validators the account has delegated to, and any unclaimed staking rewards. The address carries a human readable prefix, and that prefix is a warning as much as a label. ATOM lives at a cosmos1 address, but the same mnemonic also controls addresses on dozens of other networks with different prefixes, and each of those is a separate blockchain with a separate fee coin. Withdrawing ATOM to the wrong network, or sending a token the receiving exchange does not watch, puts value where it will not be credited to you.</p>
+				<p>Memos are the second thing to get right. Cosmos SDK chains support an optional text memo on each transfer, and exchanges rely on that memo to identify which customer deposited, so when a withdrawal screen asks for one you must include the exact value. For software you can run the gaiad full node and verify everything yourself, which is what validators do; use a browser extension or mobile wallet such as Keplr or Leap to sign on many SDK chains from one place; keep keys on a hardware wallet and approve each transaction there; or leave coins on an exchange. One timing detail matters before moving a large balance: unbonding delegated ATOM takes 21 days, during which the tokens earn nothing and cannot be sent at all. Your mnemonic or private key is the money, and no genuine support desk, airdrop or recovery service will ever ask for it.</p>
+				<h3>Check Cosmos Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://www.mintscan.io" target="_blank" rel="noopener noreferrer">https://www.mintscan.io</a> - ATOM balances, transfers and staking</li>
+					<li><a href="https://ping.pub" target="_blank" rel="noopener noreferrer">https://ping.pub</a> - Cosmos Hub plus many SDK chains</li>
+					<li><a href="https://atomscan.com" target="_blank" rel="noopener noreferrer">https://atomscan.com</a> - address history and block listings</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://cosmos.network" target="_blank" rel="noopener noreferrer">Official website</a></li>
+					<li><a href="https://hub.cosmos.network" target="_blank" rel="noopener noreferrer">Cosmos Hub documentation</a></li>
+					<li><a href="https://github.com/cosmos/cosmos-sdk" target="_blank" rel="noopener noreferrer">Cosmos SDK source code</a></li>
+					<li><a href="https://github.com/cosmos/gaia" target="_blank" rel="noopener noreferrer">Cosmos Hub node software source code</a></li>
+					<li><a href="https://www.mintscan.io" target="_blank" rel="noopener noreferrer">Mintscan block explorer</a></li>
+					<li><a href="https://www.keplr.app" target="_blank" rel="noopener noreferrer">Keplr wallet</a></li>
+					<li><a href="https://www.leapwallet.io" target="_blank" rel="noopener noreferrer">Leap wallet</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

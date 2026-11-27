@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Algorand - pu369.com" />
+    <title>Algorand - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Algorand</h2>
+				<img src="/img/algorand.png" alt="Algorand">
+					<pre class="coin-code"><code>#pip install py-algorand-sdk
+
+from algosdk import account, mnemonic
+
+private_key, address = account.generate_account()
+
+print("address:", address)
+print("private_key:", private_key)
+print("mnemonic (25):", mnemonic.from_private_key(private_key))</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Algorand came out of academic cryptography. Its founder is Silvio Micali, a professor at the Massachusetts Institute of Technology who shared the 2012 Turing Award for work on zero knowledge proofs and probabilistic verification. He began the project in 2017 and described it as an attempt to keep the goals of Bitcoin while fixing what he considered a clumsy implementation. The whitepaper, written with Jing Chen and colleagues, appeared that year, a testnet opened in June 2018, and the protocol was published under the name pure proof of stake.</p>
+				<p>The specific problem was the blockchain trilemma, the claim that a network can be secure, decentralized and scalable only two of the three at a time. The proposed answer was cryptographic sorting instead of competition. In each round a verifiable random function, another technique Micali helped introduce, secretly selects a small committee from all token holders weighted by how much they hold, and that committee proposes and certifies a block through a Byzantine agreement step. Because selection is random and privately verifiable, nobody knows in advance who is on the committee, and because an account never locks its balance to be counted, there is no staking threshold and no slashing. The stated goal was a chain that finalizes in a few seconds, never forks, and stays open to ordinary holders.</p>
+				<h3>History</h3>
+				<p>The mainnet began on June 19, 2019, the same day the Algorand Foundation held the first of a series of Dutch auctions for ALGO in Singapore. The reference node software, written in Go and called go algorand, was published as open source days later. Total supply was fixed at 10 billion ALGO created at the start. In December 2020 the Foundation released a revised model that stretched distribution of the undistributed coins across ten years, to 2030. Two organizations divide the work: Algorand Inc is the company that employs most of the engineering, and the Algorand Foundation is the nonprofit that holds the reserve, funds grants and runs community programs.</p>
+				<p>Most of the feature work has gone under the label Algorand 2.0, announced in November 2019 and delivered through 2020. It moved asset creation into the base protocol as Algorand Standard Assets, so issuing a token became a first class transaction instead of a contract; it added atomic transfers, where a group of transactions either all succeed or none do; and it added stateful smart contracts, programs with their own storage, run by the Algorand Virtual Machine. The native contract language is TEAL, an assembly like bytecode format; in 2024 the Foundation added Python and TypeScript front ends that compile to it, plus the AlgoKit toolchain. Protocol changes are written up as Algorand Improvement Proposals and shipped in versioned releases of the node software.</p>
+				<p>Algorand has no on chain treasury and no validator election, since any balance is simply counted by the randomness. Direction and funding come largely from the Foundation, which spends ALGO on grants, accelerators, research and education. In October 2021 it launched a Governance program in which holders commit ALGO for a quarter and vote on how part of the ecosystem reserve is used, and that program absorbed the earlier arrangement that paid rewards merely for holding coins in a wallet. The project's first years also brought institutional experiments, including work with the Marshall Islands on a national digital currency.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The snippet on this page calls the Algorand software development kit to generate an account and prints a 58 character address, the private key, and a 25 word mnemonic. The address is the only one of those three you should ever type somewhere public. Paste it into an Algorand block explorer, such as AlgoExplorer or the GoalSeeker explorer, and you will see the balance expressed in ALGO and in microAlgos, the complete transaction list, every asset the account holds, and any applications it owns. An address that has never been funded does not exist on the ledger yet, so a brand new wallet shows nothing until someone sends it at least the minimum balance. That minimum is the most common Algorand surprise. The base requirement is 100,000 microAlgos, one tenth of an ALGO, and it grows for every asset or smart contract the account holds, because each one reserves space in the ledger state. Those coins are locked rather than lost, and you recover them by opting out of an asset or closing the account.</p>
+				<p>Algorand uses no destination tag, and the address alone identifies an account, which removes one common class of exchange errors. Two others remain. Receiving an asset requires an opt in transaction first, and a transfer to an account that has not opted in fails instead of disappearing, which is fortunate but confusing the first time it happens. A plain payment also cannot drain an account to zero; you have to use the close remainder to field, which sends the whole balance and deletes the account record. Wallet options run from the algod node used by relay and participation nodes, through mobile and browser extension wallets such as Pera, to hardware wallets, which have supported the chain since 2020, to exchange custody. Your private key or your 25 word mnemonic controls the funds absolutely, and you must never enter it on a website, in a form, or in a message to anyone offering to help.</p>
+				<h3>Check Algorand Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://algoexplorer.io" target="_blank" rel="noopener noreferrer">https://algoexplorer.io</a> - accounts, assets and transaction detail</li>
+					<li><a href="https://explorer.perawallet.app" target="_blank" rel="noopener noreferrer">https://explorer.perawallet.app</a> - accounts, assets and NFT lookups</li>
+					<li><a href="https://goalseeker.purestake.io/algorand/mainnet/" target="_blank" rel="noopener noreferrer">https://goalseeker.purestake.io/algorand/mainnet/</a> - accounts, blocks and asset histories</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://algorand.co" target="_blank" rel="noopener noreferrer">Official website</a></li>
+					<li><a href="https://dev.algorand.co" target="_blank" rel="noopener noreferrer">Developer portal and documentation</a></li>
+					<li><a href="https://algorand.foundation" target="_blank" rel="noopener noreferrer">Algorand Foundation</a></li>
+					<li><a href="https://algoexplorer.io" target="_blank" rel="noopener noreferrer">AlgoExplorer block explorer</a></li>
+					<li><a href="https://goalseeker.purestake.io/algorand/mainnet/" target="_blank" rel="noopener noreferrer">GoalSeeker block explorer</a></li>
+					<li><a href="https://github.com/algorand/go-algorand" target="_blank" rel="noopener noreferrer">go algorand reference node source code</a></li>
+					<li><a href="https://perawallet.app" target="_blank" rel="noopener noreferrer">Pera Wallet</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

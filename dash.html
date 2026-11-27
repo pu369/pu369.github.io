@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Dash - pu369.com" />
+    <title>Dash - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Dash</h2>
+				<img src="/img/dash.png" alt="Dash">
+					<pre class="coin-code"><code>from libcrypto import Wallet, PrivateKey
+
+private_key = PrivateKey.generate()
+wallet = Wallet(private_key)
+
+# Dash address
+dash_address = wallet.get_address(coin="dash")
+
+print("Dash address:", dash_address)
+print("private_key (hex):", private_key.hex)  # .hex </code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Dash was published on January 18, 2014 by Evan Duffield, an American software developer, along with Kyle Hagan. It began as a fork of a Litecoin code tree, itself derived from Bitcoin, and it went through two names before the one on this page: XCoin for its first days, then Darkcoin about two weeks later, and finally Dash in March 2015 after the community voted to rebrand around the phrase digital cash. The complaint behind the launch was about experience rather than ideology. Ten minute blocks made waiting at a register impractical, fees climbed whenever the mempool filled, and the public ledger meant anyone who knew your address could reconstruct your spending. Duffield's answer was a second layer of paid infrastructure and optional privacy rather than a new philosophy.</p>
+				<p>That second layer is the masternode network, the design choice that separates Dash from the chains around it. Running one requires locking 1,000 DASH as collateral, chosen deliberately so that the operators with the most at stake provide the services. In return they receive a share of every block and the right to vote on how part of the reward is spent. Paid nodes provide instant transaction locking, sold as InstantSend, and a mixing feature introduced as DarkSend, renamed PrivateSend and later rebuilt as the standard CoinJoin implementation. Blocks arrive about every two and a half minutes and use X11, a chain of eleven hash functions meant to slow the arrival of specialized mining machines. The 2015 rebrand also pushed anonymity out of the marketing, since privacy here is optional rather than forced.</p>
+				<h3>History</h3>
+				<p>The first year was spent renaming and rebuilding. Early Darkcoin releases introduced the masternode idea, and in September 2014 the project adopted the reward split that still defines it, with roughly 45 percent to miners, 45 percent to masternode operators and 10 percent to a budget that funds proposals. Payouts from that budget occur in a special superblock about every 16,600 blocks, when approved proposals are paid on chain. Deterministic masternode lists, defined in DIP003, arrived in 2018 and made the list of valid nodes part of consensus data instead of a fallible broadcast, which was the prerequisite for the features that followed.</p>
+				<p>ChainLocks, specified in DIP0008, has a quorum of masternodes sign each newly mined block so that reversing it later is practically impossible without also compromising the paid node layer, and LLMQ based InstantSend, specified in DIP0010, applies the same quorum idea so a single transaction can be locked in a couple of seconds. Both rely on long living masternode quorums, groups of nodes selected at random and rotated on a schedule, which is why the collateral requirement matters for security. The Evolution program, promised as an application layer for identities and services on the same paid nodes, has been delivered slowly and remains largely in test phases years after it was announced, a source of open frustration. Leadership changed in that period, with Ryan Taylor taking charge of the main development company in 2017 and Bob Carvalho becoming its chief executive in 2022.</p>
+				<p>Dash is governed by its masternode holders, one of the earliest working examples of a chain that pays for its own development out of the block reward. Anyone can submit a proposal with a description and a payment address, operators vote, and those with enough support are funded automatically by the next superblock. The company that employs most lead developers, the Dash Core Group, has depended on those votes like any other applicant. Because the budget share is written into consensus, a block that does not account for it correctly is invalid, a very different arrangement from Bitcoin, where developers must be financed from outside the protocol.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The snippet above uses the libcrypto package to create a wallet for the dash coin type and prints a Dash address, which on the main network begins with the letter X, together with the private key in hexadecimal form. A multisig address starts with the digit 7 instead, but checking either works the same way: copy the public address, never the key, into a block explorer. The Insight explorer linked from the official Dash site shows the balance, every transaction and the blocks that confirmed them, Blockchair offers the same data with different tools, and DashCentral adds masternode and budget information, including which proposals are funded. Because the code generated a fresh key on your machine, the printed address has no history and a balance of zero until something is sent to it.</p>
+				<p>For holding dash there is the official full node, Dash Core, which downloads and verifies the chain, tracks ChainLocks and can host a masternode if you lock the collateral. Light options include the mobile Dash Wallet and Electrum based desktop wallets, which keep your key locally and fetch chain data from public servers. Major hardware wallets support the coin, and exchanges carry the familiar trade off that the company controls the keys. One detail matters for beginners: a payment can arrive as an instant lock, as an ordinary mined transaction or through CoinJoin, and mixed coins show up as round amounts such as one or ten DASH, which is normal rather than suspicious. Your private key or seed phrase is total control over the money, so never paste it into a website and never share it with anyone claiming to be support.</p>
+				<h3>Check Dash Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://explorer.dash.org" target="_blank" rel="noopener noreferrer">https://explorer.dash.org</a> - the official chain browser</li>
+					<li><a href="https://insight.dash.org" target="_blank" rel="noopener noreferrer">https://insight.dash.org</a> - full node data and InstantSend detail</li>
+					<li><a href="https://blockchair.com/dash" target="_blank" rel="noopener noreferrer">https://blockchair.com/dash</a> - filterable chain data</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://www.dash.org" target="_blank" rel="noopener noreferrer">Official website</a></li>
+					<li><a href="https://docs.dash.org" target="_blank" rel="noopener noreferrer">Official documentation</a></li>
+					<li><a href="https://github.com/dashpay/dash" target="_blank" rel="noopener noreferrer">Source code repository</a></li>
+					<li><a href="https://explorer.dash.org" target="_blank" rel="noopener noreferrer">Block explorer, Insight</a></li>
+					<li><a href="https://www.dashcentral.org" target="_blank" rel="noopener noreferrer">Masternode and budget monitoring</a></li>
+					<li><a href="https://proposal.dash.org" target="_blank" rel="noopener noreferrer">Budget proposal generator</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

@@ -1,82 +1,304 @@
-	html{		
-		font-size: 16px;
-	 margin:0 0 auto;		
-	}
-	body{      		
-		margin:0 2 0 0;		
-		width:95%;
-		max-height: 100%;		
-		font-weight:bold;  
-		line-height:1.5;	
-	}
-	
-	a{
-		font-size: 16px;
-	    color: #0000ff; 
-	text-decoration:none;	
-	}
-
-	h2{			
-	font-size: 20px;
-	}
-	p{		
-	white-space: pre-wrap!important;   
-	word-wrap: break-word!important;		
-	width:100%;
-	max-height: 100%;		
-	}
-	pre{ /*pre强制换行*/
-width:98%;
-border:#CCC solid 1px; padding:0px; background-color:#F9F9F9;
-/*font-family:"Courier New", Courier, Arial; font-size:1.6rem; line-height:1.75;*/
-white-space: pre-wrap!important;   /*保留空白，进行换行*/
-word-wrap: break-word!important;   /*连续字符换行*/
-/*white-space:normal!important;*/     /*忽略空白，进行换行*/
+:root {
+    --bg-primary: #f8f9fc;
+    --bg-secondary: #ffffff;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f1f5f9;
+    --bg-muted: #e2e8f0;
+    --text-primary: #1e293b;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    --accent-primary: #3b82f6;
+    --accent-secondary: #8b5cf6;
+    --accent-success: #10b981;
+    --accent-warning: #f59e0b;
+    --accent-danger: #ef4444;
+    --gradient-main: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+    --gradient-soft: linear-gradient(135deg, #e0e7ff 0%, #ede9fe 100%);
+    --gradient-card: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    --border-color: #e2e8f0;
+    --border-light: #f1f5f9;
+    --font-display: 'Inter', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --container-width: 1200px;
+    --section-padding: 80px;
+    --card-radius: 20px;
+    --border-radius: 12px;
+    --border-radius-sm: 8px;
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.1);
+    --shadow-glow: 0 0 40px rgba(59, 130, 246, 0.15);
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.25s ease;
+    --transition-slow: 0.4s ease;
 }
-    textarea{
-		width:100%;
-		min-height:100px;
-	}
-	 .cell{	
-	   margin:1px;	
-width: 100%; 	  
-	
- padding:1px;
-	  }
-	.head{
-	display:flex;	
-	justify-content:space-between;
-	align-items:center;
-  background-color:#ffffee;	
-  color:grey;   
-	}
-	.head-c{
+
+
+*{ margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+width:98%;
+margin:0 auto;
+font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+display: flex;
+gap:0.5rem;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: 5px;
+background: #dbeaf2; 
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+}
+
+img{
+max-width: 100%;
+max-height: 100%;
+}
+
+p{
+overflow-wrap: break-word; 
+}
+#toggle-checkbox{
+width: 0px;
+height: 0px;
+}
+
+#toggle-checkbox:checked + #head-c-p {
+    display: flex;
+}
+
+.button-small{
+display: inline-flex;
+background-color: #f8fafc;
+background-image: radial-gradient(rgba(0,0,0,0.05) 0.8px, transparent 0.8px);
+background-size: 10px 10px;
+align-items: center;
+width:5rem;
+height: 3rem;               
+padding: 0 1rem;
+color: #475569;
+font-size: 1rem;
+font-weight: 500;
+text-decoration: none;
+border-radius: 50%; 
+border: 0px solid #000;
+}
+
+
+.cell {
+background: white;
+border-radius: 1.5rem;
+box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,0.05), 0 4px 10px rgba(0,0,0,0.03);
+padding: 1.8rem 1.5rem;
+flex: 1 1 18rem;     
+text-align: center;  
+max-width: 100%;
+transition: transform 0.2s, box-shadow 0.2s;
+border: 1px solid rgba(255,255,255,0.3);
+}
+.cell-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+.cell h3 { font-size: 1.4rem; margin: 0.6rem 0 0.6rem 0; color: #1e293b; font-weight: 600; }
+.cell p { color: #475569; line-height: 1.5; font-size: 1rem; }
+
+.head{
 	display:flex;
-	justify-content:center;
-	 padding:5px;
-	 
-	 border: 1px solid #CCC;
-	}
-	.head-c-p{	
-	display:none;
-	border: 1px solid #CCC;
-	}
-	.head-i{
-display:flex;
-justify-content:center;
-border: 1px solid #CCC;
- padding:5px;
- 
+	position: fixed;
+	top: 0;
+	left: 0;
+	padding-right:1rem;
+	width: 100%;
+	height:3rem;
+	background-color: #f8fafc;
+	background-image: radial-gradient(rgba(0,0,0,0.05) 0.8px, transparent 0.8px);
+	background-size: 10px 10px;
+	z-index: 999; /* keeps the bar above page content */	
+	align-items:center;		
+}
 
+.head a {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;                  /* fills the bar height */
+  padding: 0 1rem;
+  color: #475569;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: 6px; 
+}
+
+.head-c{
+	cursor: pointer;
+	justify-content:center;
+	padding:0.5rem; 
+	border: 0px solid #CCC;
+}
+
+.head-c-p{	
+	display:none;
+	flex-direction: column;
+	position: fixed;
+	top:45px;	
+	padding:20px;
+	border: 1px solid #CCC;	
+	background-color:#000;
+	color:#fff;
+	width:100%;
+	height:18rem;		
+	gap:2rem;
+}
+
+.head-c-p a{
+	color:#fff;
+	text-decoration: none;
+}
+
+
+
+.head-l{
+	text-align: right;
+}
+
+.head-placeholder{
+	margin-top:4rem;
+}
+
+/* === default mobile=== */
+.layout-indicator {
+display: inline-block;
+margin-top: 0.75rem;
+background: #e2e8f0;
+padding: 0.3rem 1rem;
+border-radius: 999px;
+font-size: 0.8rem;
+font-weight: 500;
+color: #334155;
+}  
+.layout-indicator::after {
+content: "📱 Bitcoin Ethereum BNB Solana...";
+}
+
+.page-title { text-align: center; margin-bottom: 1rem; color: #0f172a; }
+.page-title h1 { font-size: 2rem; font-weight: 700; }
+.page-title p { color: #64748b; margin-top: 0.5rem; font-size: 1rem; }
+
+
+.pushright{
+	margin-left: auto;   /* key */
+}	
+
+.row {
+display: flex;
+flex-wrap: wrap;
+gap: 1.5rem;
+justify-content: center;
+max-width: 700rem;
+width: 100%;
+}
+
+.row-left {
+justify-content: flex-start;
+width: 100%;
+}
+
+/* ========================================
+   GENERATOR SECTION
+======================================== */
+.generator-section {
+    padding: 40px 0 80px;
+}
+
+.generator-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--card-radius);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+}
+
+/* Crypto Selector */
+.crypto-selector {
+    padding: 32px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.crypto-selector-label {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.125rem;
+    margin-bottom: 20px;
+    color: var(--text-primary);
+    text-align: center;
+}
+
+.crypto-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 12px;
+}
+
+.crypto-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 8px;
+    background: var(--bg-primary);
+    border: 2px solid transparent;
+    border-radius: var(--border-radius);
+    transition: all var(--transition-fast);
+}
+
+.crypto-option:hover {
+    background: var(--bg-muted);
+    transform: translateY(-2px);
+}
+
+.crypto-option.selected {
+    background: var(--gradient-soft);
+    border-color: var(--accent-primary);
+}
+
+.crypto-option img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+
+.crypto-option span {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.crypto-option.selected span {
+    color: var(--accent-primary);
+}
+
+
+
+
+/* === wide screens (min-width: 768px) === */
+@media (min-width: 768px) {
+body { 
+	background:  #dbeaf3;
 	}
 	
-	.row{
-	display:flex;	
-	flex:0 1 auto;	
-   width: 100%; 
-   min-width:100%   
-   align-items:center;	
-   
-    }  
-
-
+.layout-indicator::after {
+	content: "📱 Bitcoin Ethereum BNB Solana...";
+	}
+}

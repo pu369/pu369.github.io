@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Cold Wallets and Paper Wallets: How Offline Keys Really Work - pu369.com</title>
+	<meta name="description" content="What cold storage actually does: the recovery phrase and its checksum, the seed and the passphrase, the public half of the key tree that a hardware wallet hands to the internet, and the specific ways a paper wallet fails.">
+	<meta name="keywords" content="cold storage, hardware wallet, paper wallet, recovery phrase, BIP39, seed, passphrase, BIP32, watch-only xpub, WIF, PSBT, Shamir, multisig">
+	<link href="/css/main.css" rel="stylesheet">
+	<script src="/js/nav.js"></script>
+</head>
+<body>
+	<div class="page-title">
+		<h1>Cold Wallets and Paper Wallets</h1>
+		<p>Where the key lives when it is not on a computer.</p>
+	</div>
+
+	<div class="row">
+
+		<div class="cell">
+			<div class="coin-info">
+				<h3>1. Cold, hot, and the gap between</h3>
+				<p>A wallet does not hold coins, it holds a number. The coins are rows on a ledger everyone can read; the number matters only because it lets you sign, and signing is the one thing that moves them. Hot storage keeps that number on a machine that talks to the network. Cold storage moves the signing where the network cannot reach: a chip with no radio, or a slip of paper in a drawer. The transaction crosses as data, is signed on the far side and comes back.</p>
+				<h3>2. The phrase, and what the last word is for</h3>
+				<p>A private key is 256 bits, which is not a thing you write down and trust later. BIP 39 uses far fewer random bits, appends a short checksum, and reads the result as words. Twelve words carry 128 random bits, and each word is 11 bits, which is why the list has 2048 entries and not 1000.</p>
+				<pre class="coin-code"><code>import hashlib
+import random
+
+# BIP39 takes the entropy, appends a few checksum bits, and reads
+# the result as eleven or more 11-bit numbers. Each number is a line
+# in a fixed list of 2048 words.
+
+def word_numbers(entropy):
+    bits = ''.join(format(b, '08b') for b in entropy)
+    bits += format(hashlib.sha256(entropy).digest()[0] &gt;&gt; 4, '04b')
+    return [int(bits[i:i + 11], 2) for i in range(0, len(bits), 11)]
+
+print(word_numbers(bytes(16)))
+print(word_numbers(bytes([0x7f]) * 16))
+
+# In the English list, word 0 is abandon and word 3 is about, so the
+# first line above is the published test phrase: eleven abandons and
+# an about. The second line reads legal winner thank year wave sausage
+# worth useful legal winner thank yellow.
+
+def stored_and_actual(nums):
+    bits = ''.join(format(n, '011b') for n in nums)
+    entropy = int(bits[:128], 2).to_bytes(16, 'big')
+    return int(bits[128:], 2), hashlib.sha256(entropy).digest()[0] &gt;&gt; 4
+
+print(stored_and_actual(word_numbers(bytes(16))))
+
+rng = random.Random(7)
+for position in (5, 11):
+    slipped = 0
+    for _ in range(1000):
+        nums = word_numbers(rng.getrandbits(128).to_bytes(16, 'big'))
+        nums[position] = (nums[position] + rng.randrange(1, 2048)) % 2048
+        written, actual = stored_and_actual(nums)
+        if written == actual:
+            slipped += 1
+    print(slipped, 'of 1000 typos in word number', position + 1, 'pass the checksum')
+
+# output
+[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3]
+[1019, 2015, 1790, 2039, 1983, 1533, 2031, 1919, 1019, 2015, 1790, 2040]
+(3, 3)
+62 of 1000 typos in word number 6 pass the checksum
+67 of 1000 typos in word number 12 pass the checksum</code></pre>
+				<p>Both phrases above are printed in the specification and in every library's tests, so they are specimens, not wallets: a phrase in a tutorial is known by everyone who reads it. The checksum is four bits, a typo alarm rather than a guarantee, and a good one: about one single-word mistake in sixteen slips past it, and the other fifteen get caught first.</p>
+				<h3>3. The seed, and the word nobody writes down</h3>
+				<p>The words are not the key. They are a wrapper around a derivation: PBKDF2 with HMAC-SHA512, 2048 rounds, the phrase as the password and an optional passphrase appended to a fixed salt. Everything the wallet will ever hold comes out of those 64 bytes.</p>
+				<pre class="coin-code"><code>import hashlib
+
+PHRASE = 'abandon ' * 11 + 'about'
+
+def make_seed(phrase, passphrase=''):
+    salt = ('mnemonic' + passphrase).encode('utf-8')
+    return hashlib.pbkdf2_hmac('sha512', phrase.encode('utf-8'), salt, 2048, 64)
+
+SEED = make_seed(PHRASE)
+print(len(PHRASE.split()), 'words -&gt;', len(SEED) * 8, 'bits of seed')
+print(SEED.hex()[:48], '... with no passphrase')
+print(make_seed(PHRASE, 'TREZOR').hex()[:48], '... with one')
+
+first = SEED.hex()
+second = make_seed(PHRASE, 'TREZOR').hex()
+print(sum(a == b for a, b in zip(first, second)), 'of', len(first),
+      'hex characters agree')
+
+# output
+12 words -&gt; 512 bits of seed
+5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70 ... with no passphrase
+c55257c360c07c72029aebc1b53c05ed0362ada38ead3e3e ... with one
+8 of 128 hex characters agree</code></pre>
+				<p>The rounds exist to make guessing expensive. The passphrase is the part people get wrong: it is not a password in front of the wallet but an input to the hash, so the same twelve words with a different passphrase give a different, valid, empty wallet, and nothing on the screen says it was a typo. On purpose that is a second factor; by accident it is one of the commonest ways a balance is gone for good.</p>
+				<h3>4. One seed, and a chain of addresses</h3>
+				<p>BIP 32 turns the seed into a tree. One HMAC gives a master private key and a chain code; each child hashes the parent with an index and adds the result to it. An index at or above 2^31 is hardened and puts the private key into the hash. The path m/84'/0'/0'/0/0 is the first receiving address of the first native segwit account.</p>
+				<pre class="coin-code"><code>import hashlib
+import hmac
+
+FIELD = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F
+ORDER = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+GEN = (0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798,
+       0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8)
+HARD = 2 ** 31
+
+
+def add(P, Q):
+    if P is None: return Q
+    if Q is None: return P
+    if P[0] == Q[0] and (P[1] + Q[1]) % FIELD == 0: return None
+    if P == Q:
+        s = 3 * P[0] * P[0] * pow(2 * P[1], -1, FIELD) % FIELD
+    else:
+        s = (Q[1] - P[1]) * pow(Q[0] - P[0], -1, FIELD) % FIELD
+    x = (s * s - P[0] - Q[0]) % FIELD
+    return (x, (s * (P[0] - x) - P[1]) % FIELD)
+
+
+def mul(k, P):
+    R = None
+    while k:
+        if k &amp; 1: R = add(R, P)
+        P, k = add(P, P), k &gt;&gt; 1
+    return R
+
+
+def point_bytes(P):
+    head = '02' if P[1] % 2 == 0 else '03'
+    return bytes.fromhex(head + '%064x' % P[0])
+
+
+def hash160(data):
+    r = hashlib.new('ripemd160')
+    r.update(hashlib.sha256(data).digest())
+    return r.digest()
+
+
+def step(priv, chain, index):
+    if index &gt;= HARD:
+        data = b'\x00' + priv.to_bytes(32, 'big') + index.to_bytes(4, 'big')
+    else:
+        data = point_bytes(mul(priv, GEN)) + index.to_bytes(4, 'big')
+    out = hmac.new(chain, data, hashlib.sha512).digest()
+    return (priv + int.from_bytes(out[:32], 'big')) % ORDER, out[32:]
+
+
+I = hmac.new(b'Bitcoin seed', SEED, hashlib.sha512).digest()
+priv, chain = int.from_bytes(I[:32], 'big'), I[32:]
+print('master key', hex(priv)[:18], '...')
+
+PATH = [84 + HARD, HARD, HARD, 0, 0]
+parents = []
+for index in PATH:
+    parents.append((mul(priv, GEN), chain))
+    priv, chain = step(priv, chain, index)
+
+pub = mul(priv, GEN)
+print('the public key at m/84h/0h/0h/0/0:')
+print(point_bytes(pub).hex())
+prog = hash160(point_bytes(pub))
+print('hash160 of it', prog.hex())
+
+watch_point, watch_chain = parents[-1]
+out = hmac.new(watch_chain, point_bytes(watch_point) + (0).to_bytes(4, 'big'),
+               hashlib.sha512).digest()
+IL = int.from_bytes(out[:32], 'big')
+print('same child, from the public parent alone:')
+print(point_bytes(add(mul(IL, GEN), watch_point)).hex())
+print('identical, and no private number was used:',
+      point_bytes(add(mul(IL, GEN), watch_point)) == point_bytes(pub))
+
+# output
+master key 0x1837c1be8e2995ec ...
+the public key at m/84h/0h/0h/0/0:
+0330d54fd0dd420a6e5f8d3624f5f3482cae350f79d5f0753bf5beef9c2d91af3c
+hash160 of it c0cebcd6c3d3ca8c75dc5ec62ebe55330ef910e2
+same child, from the public parent alone:
+0330d54fd0dd420a6e5f8d3624f5f3482cae350f79d5f0753bf5beef9c2d91af3c
+identical, and no private number was used: True</code></pre>
+				<p>Those final steps ran from the public parent and its chain code alone, with no private number in the hash, and produced the same child key. That is the load-bearing part of cold storage: hand an online machine the public half of the tree and it can watch your balance and hand out fresh addresses, with no way to spend.</p>
+				<p>Under the key is one more alphabet: the 20-byte hash becomes a segwit program, re-encoded in fives with its own checksum and a prefix naming the network.</p>
+				<pre class="coin-code"><code>B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
+CHARS = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l'
+CONST = [0x3B6A57B2, 0x26508E6D, 0x1EA119FA, 0x3D4233DD, 0x2A1462B3]
+
+
+def polymod(values):
+    chk = 1
+    for value in values:
+        top = chk &gt;&gt; 25
+        chk = (chk &amp; 0x1FFFFFF) &lt;&lt; 5 ^ value
+        for i in range(5):
+            if (top &gt;&gt; i) &amp; 1:
+                chk ^= CONST[i]
+    return chk
+
+
+def convert(data, frombits, tobits):
+    acc, bits, ret = 0, 0, []
+    for value in data:
+        acc = (acc &lt;&lt; frombits) | value
+        bits += frombits
+        while bits &gt;= tobits:
+            bits -= tobits
+            ret.append((acc &gt;&gt; bits) &amp; 31)
+    if bits:
+        ret.append((acc &lt;&lt; (tobits - bits)) &amp; 31)
+    return ret
+
+
+def segwit(hrp, version, program):
+    data = [version] + convert(program, 8, 5)
+    values = [ord(c) &gt;&gt; 5 for c in hrp] + [0] + [ord(c) &amp; 31 for c in hrp]
+    mod = polymod(values + data + [0] * 6) ^ 1
+    check = [(mod &gt;&gt; 5 * (5 - i)) &amp; 31 for i in range(6)]
+    return hrp + '1' + ''.join(CHARS[d] for d in data + check)
+
+
+print(segwit('bc', 0, prog))
+print(segwit('tb', 0, prog))
+PUBLISHED = 'bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu'
+print('matches the address BIP 84 publishes:', segwit('bc', 0, prog) == PUBLISHED)
+
+# output
+bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu
+tb1qcr8te4kr609gcawutmrza0j4xv80jy8zmfp6l0
+matches the address BIP 84 publishes: True</code></pre>
+				<p>Wallets look ahead a fixed gap of unused addresses, usually twenty, when they rescan the tree. That is why a restored wallet finds recent addresses without being told which ones you used, and why money sent far past your last used one can look like it never arrived.</p>
+				<h3>5. What a hardware wallet adds</h3>
+				<p>A hardware wallet is a small computer with one job: hold the seed and sign. Three properties are what you are paying for. The key sits in a chip the rest of the system cannot read, so a compromised laptop cannot copy it. Every spend needs a button pressed with a finger. And the device has its own screen, because the computer you plug it into is the thing you do not trust, so the amount you approve is the one on its screen. Two cautions outrank any feature list: buy from the manufacturer and run the first-boot attestation, since a device can arrive seeded with a key somebody else chose, and remember that the seed in most of these boxes is still exportable, so the device holds the phrase in trust rather than replacing it.</p>
+				<h3>6. The names you will meet</h3>
+				<p>The makers line up along one tradeoff: readable firmware against unprobeable hardware. Trezor publishes both its firmware and its hardware designs. The Ledger Nano line keeps the seed in a secure element and installs a signed app per coin. Coldcard is Bitcoin-only and built around never being plugged in, carrying transactions on a microSD card or a QR code, the route Keystone and Jade also take. Check walletsrecovery.org before you choose, because which backup opens on which device is not printed on the box.</p>
+				<h3>7. Paper wallets</h3>
+				<p>A paper wallet is older and simpler: generate a key on a machine with no network, print the private key and the matching address, put the paper somewhere.</p>
+				<pre class="coin-code"><code>def b58encode(data):
+    num = int.from_bytes(data, 'big')
+    out = ''
+    while num:
+        num, rem = divmod(num, 58)
+        out = B58[rem] + out
+    return '1' * (len(data) - len(data.lstrip(b'\x00'))) + out
+
+
+def b58check(payload):
+    check = hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4]
+    return b58encode(payload + check)
+
+
+def b58decode(text):
+    num = 0
+    for char in text:
+        num = num * 58 + B58.index(char)
+    raw = num.to_bytes((num.bit_length() + 7) // 8, 'big')
+    return b'\x00' * (len(text) - len(text.lstrip('1'))) + raw
+
+
+wif = b58check(b'\x80' + priv.to_bytes(32, 'big') + b'\x01')
+print(len(wif), 'characters on the slip of paper:')
+print(wif)
+
+body = b58decode(wif)[:-4]
+print('version byte', body[0], 'flag', body[-1])
+print('the key sits there in the open:',
+      int.from_bytes(body[1:-1], 'big') == priv)
+
+smallest = b58check(b'\x80' + (1).to_bytes(32, 'big') + b'\x01')
+print(len(smallest), 'characters for the smallest key there is')
+print(smallest)
+print('key 1 is the generator point itself:',
+      point_bytes(mul(1, GEN)) == point_bytes(GEN))
+print('and its legacy address:',
+      b58check(b'\x00' + hash160(point_bytes(mul(1, GEN)))))
+
+# output
+52 characters on the slip of paper:
+KyZpNDKnfs94vbrwhJneDi77V6jF64PWPF8x5cdJb8ifgg2DUc9d
+version byte 128 flag 1
+the key sits there in the open: True
+52 characters for the smallest key there is
+KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn
+key 1 is the generator point itself: True
+and its legacy address: 1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH</code></pre>
+				<p>The decoded line above is the argument and the warning at once. The number that spends the money is printed in a readable alphabet, so the paper is the money, and spending it means putting that number into software that touches the network. That makes the moment of generation load-bearing: the machine should hold no cache of the key, and the print spooler keeps a copy.</p>
+				<p>The rest is physical. Paper burns, ink fades, one house floods, and a key of 1 is a perfectly valid key, which is why inventing your own number is not a method. BIP 38 puts a password in front of the printed key, worth doing for anything carried. One variant is safe: print the address and nothing else, a donation slip that can never spend anything.</p>
+				<h3>8. What cold storage does not fix</h3>
+				<p>Balances are public, and cold hides keys rather than amounts: anyone who links one address to you can watch the whole cluster. One phrase is one point of failure wherever it lives. Splitting it is the honest fix, a 2-of-3 set of devices from different makers or a Shamir backup whose pieces say nothing alone, and the plan has to outlive you and the vendor. Test a full restore with a small amount while it is cheap to be surprised.</p>
+				<h3>Reference</h3>
+				<ul class="coin-sites">
+					<li><a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki" target="_blank" rel="noopener noreferrer">BIP 39, the phrase and checksum</a></li>
+					<li><a href="https://unpkg.com/@scure/bip39/wordlists/english.js" target="_blank" rel="noopener noreferrer">the 2048-word wordlist</a></li>
+					<li><a href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki" target="_blank" rel="noopener noreferrer">BIP 32, the key tree</a></li>
+					<li><a href="https://github.com/bitcoin/bips/blob/master/bip-0084.mediawiki" target="_blank" rel="noopener noreferrer">BIP 84, the example address</a></li>
+					<li><a href="https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki" target="_blank" rel="noopener noreferrer">BIP 174, PSBT</a></li>
+					<li><a href="https://walletsrecovery.org" target="_blank" rel="noopener noreferrer">backups across devices</a></li>
+					<li><a href="https://en.bitcoin.it/wiki/Private_key" target="_blank" rel="noopener noreferrer">WIF, the alphabet on a sheet</a></li>
+					<li><a href="https://en.bitcoin.it/wiki/Brainwallet" target="_blank" rel="noopener noreferrer">why not pick your own number</a></li>
+					<li><a href="/g3.html" rel="noopener">the curve under the key</a></li>
+					<li><a href="/g4.html" rel="noopener">reading the address</a></li>
+					<li><a href="/bitcoin.html" rel="noopener">the wallet code</a></li>
+				</ul>
+			</div>
+		</div>
+
+	</div>
+	<script src="/js/coin-chrome.js" data-header="off"></script>
+</body>
+</html>

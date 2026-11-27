@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Optimism - pu369.com" />
+    <title>Optimism - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Optimism</h2>
+				<img src="/img/optimisme.png" alt="Optimism">
+					<pre class="coin-code"><code>from eth_account import Account
+
+account = Account.create()
+
+print("address (Optimism universal):", account.address)
+print("private_key:", account.key.hex())</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Optimism is a layer-2 network built to scale Ethereum, and the chain most people use is named OP Mainnet. It follows the optimistic rollup pattern: a sequencer executes transactions almost immediately on its own chain, the raw transaction data is published to Ethereum so the history stays auditable, and posted state roots sit through a challenge window of about seven days before withdrawals can be completed on the base layer. If a root is wrong and someone says so in time, the disagreement is settled with fault proofs running on Ethereum. The design goal the team called EVM equivalence, meaning the same bytecode, the same RPC behavior and the same tooling work with only the network switched, which is why existing applications moved over with little rewriting.</p>
+				<p>The project is unusual in treating funding as part of the protocol rather than as an afterthought. Alongside the rollup runs the Optimism Collective, a two-house governance system: a Token House of OP holders that votes on upgrades, budgets and incentive programs, and a Citizens' House whose membership is carried by a non-transferable badge rather than by purchasable tokens and which decides how Retro Funding rewards people who have already shipped useful open-source work. A share of the priority fees paid on the network is directed to that public-goods treasury. The same software stack, called the OP Stack, has since been reused by other chains, most visibly Coinbase's Base network.</p>
+				<h3>History</h3>
+				<p>It began as a research group. The team that became Optimism started in 2019 as Plasma Group, publishing its optimistic virtual machine that year and running an experimental test decentralized exchange called Unipig together with Uniswap. In January 2020 the effort was reorganized as a public benefit company under the name Optimism, and after Ethereum's 2021 congestion made rollups the winning scaling thesis the network ran in a limited, allow-listed form, with early decentralized exchanges and synthetics protocols among the first tenants. The deployment allowlist was removed in December 2021, so any developer could publish contracts without asking permission.</p>
+				<p>Governance and the token arrived in 2022. The OP token was announced on 27 April 2022 with an initial supply of 4,294,967,296 OP, and claiming began on 1 June 2022 behind a short quiz and a required choice of voting delegate, an attempt to turn recipients into participants instead of immediate sellers. The Optimism Collective and the Optimism Foundation were stood up at the same time, with the Foundation acting as steward of the young network and custodian of unallocated tokens. Later airdrop rounds continued the pattern of rewarding activity across what the project now calls the Superchain, its growing family of OP Stack chains that share one governance system.</p>
+				<p>The engineering history is mostly a slow removal of trusted parties. Bedrock, a full rewrite of the rollup software shipped during 2023, cut fees, tightened the data structures so deposits became much faster, and made the chain look even more like Ethereum itself. The larger milestone was opening up the proof system: in 2024 permissionless fault proofs went live on OP Mainnet, so challenging a bad state root no longer requires anyone's approval, with other OP Stack chains scheduled to inherit the same machinery. Sequencing and upgrade keys have stayed with the Foundation longer than most teams liked, which is why the Collective added a Security Council and runs a continuous, public governance process on its forum for funding and protocol votes.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The code on this page generates an account and prints it as a universal address, and the label is fair in the important sense: an EVM address belongs to a keypair rather than to a chain, so the same string receives funds on Ethereum, on OP Mainnet, on Base and on other compatible networks. The snippet only creates a new random key locally, writes nothing on chain, and will show a zero balance until someone sends value to it.</p>
+				<p>To look a balance up, paste only the public address into the OP Mainnet explorer at optimistic.etherscan.io, and confirm your wallet or the explorer is pointed at the layer-2 network rather than Ethereum, since one address can hold ETH on both at the same time and those are separate ledgers. Value moves between the layers through the official bridge on the project's gateway site, where deposits are quick and a standard withdrawal completes only after the roughly seven-day challenge window. Gas on OP Mainnet is paid from the ETH held on OP Mainnet, so a mainnet balance cannot pay for a rollup transaction. And never enter a private key or seed phrase into a website, a wallet repair form, or a chat with support: whoever holds it controls the funds completely.</p>
+				<h3>Check Optimism Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://optimistic.etherscan.io" target="_blank" rel="noopener noreferrer">https://optimistic.etherscan.io</a> - the main OP Mainnet tracker</li>
+					<li><a href="https://optimism.blockscout.com" target="_blank" rel="noopener noreferrer">https://optimism.blockscout.com</a> - open source explorer for OP Mainnet</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://optimism.io" target="_blank" rel="noopener noreferrer">Optimism official site</a></li>
+					<li><a href="https://docs.optimism.io" target="_blank" rel="noopener noreferrer">Optimism documentation</a></li>
+					<li><a href="https://specs.optimism.io" target="_blank" rel="noopener noreferrer">OP Stack protocol specifications</a></li>
+					<li><a href="https://gov.optimism.io" target="_blank" rel="noopener noreferrer">Optimism governance forum</a></li>
+					<li><a href="https://optimistic.etherscan.io" target="_blank" rel="noopener noreferrer">OP Mainnet block explorer</a></li>
+					<li><a href="https://gateway.optimism.io" target="_blank" rel="noopener noreferrer">Optimism Gateway, the official bridge app</a></li>
+					<li><a href="https://github.com/ethereum-optimism/optimism" target="_blank" rel="noopener noreferrer">OP Stack source code on GitHub</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

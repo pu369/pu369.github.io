@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Anatomy of a Bitcoin Transaction: Outpoints, Weight and Fees - pu369.com</title>
+	<meta name="description" content="What a Bitcoin transaction actually contains: inputs that are only pointers to earlier outputs, a fee nobody writes down, weight instead of bytes, the change output, and the arithmetic behind replace by fee and child pays for parent.">
+	<meta name="keywords" content="bitcoin transaction, outpoint, txid, scriptSig, scriptPubKey, change output, transaction weight, vsize, segwit, satoshi per vbyte, RBF, replace by fee, CPFP, child pays for parent, nsequence, mempool, locktime">
+	<link href="/css/main.css" rel="stylesheet">
+	<script src="/js/nav.js"></script>
+</head>
+<body>
+	<div class="page-title">
+		<h1>Anatomy of a Bitcoin Transaction</h1>
+		<p>What the bytes hold, what they cost, and what to read before you sign one.</p>
+	</div>
+
+	<div class="row">
+
+		<div class="cell">
+			<div class="coin-info">
+				<h3>1. Two lists and a locktime</h3>
+				<p>A transaction has four fields: a version, a list of inputs, a list of outputs, a locktime. No balance and no account appear anywhere, and the input list holds no amounts. An input is a pointer naming one earlier transaction by its hash and one output of that transaction by its number.</p>
+				<p>So a balance is an index your wallet builds, not a fact the network stores. Everything below follows from that.</p>
+				<h3>2. Reading the bytes</h3>
+				<p>The snippet builds an invented legacy spend: 487,150 satoshis in, 50,000 out, 436,550 returned, 600 left over. Serialization is little endian throughout, with a varint ahead of every count and every script.</p>
+				<pre class="coin-code"><code>import hashlib
+
+
+def sha256d(b):
+    return hashlib.sha256(hashlib.sha256(b).digest()).digest()
+
+
+def varint(n):
+    return bytes([n]) if n &lt; 0xfd else b'\xfd' + n.to_bytes(2, 'little')
+
+
+def var_bytes(b):
+    return varint(len(b)) + b
+
+
+def p2pkh(pub):
+    h = hashlib.new('ripemd160', hashlib.sha256(pub).digest()).digest()
+    return b'\x76\xa9\x14' + h + b'\x88\xac'
+
+
+key = b'\x02' + b'\x11' * 32
+script = p2pkh(key)
+SPENT = 487_150
+
+# an input is a pointer: 32 bytes of txid, stored little endian, then an index
+prevout = sha256d(b'an invented parent transaction') + (0).to_bytes(4, 'little')
+script_sig = var_bytes(b'\x48' * 72) + var_bytes(key)
+one_input = prevout + var_bytes(script_sig) + (0xffffffff).to_bytes(4, 'little')
+
+
+def output(sats, to):
+    return sats.to_bytes(8, 'little') + var_bytes(to)
+
+
+tx = ((1).to_bytes(4, 'little') + varint(1) + one_input
+      + varint(2) + output(50_000, script) + output(SPENT - 50_000 - 600, script)
+      + (0).to_bytes(4, 'little'))
+
+print(len(tx), 'bytes serialized')
+print('txid', sha256d(tx)[::-1].hex())
+print('the input points at output', int.from_bytes(one_input[32:36], 'little'))
+print('no amount anywhere: the fee is', 600, 'and the change is output 1')
+print('sequence is the maximum, so this input refused replace by fee at birth')
+
+# output
+226 bytes serialized
+txid 6f872553cfcd3b588790997a2e4f6675276bad7e6fb263f4a031fe3090f1a6b3
+the input points at output 0
+no amount anywhere: the fee is 600 and the change is output 1
+sequence is the maximum, so this input refused replace by fee at birth</code></pre>
+				<p>226 bytes, and none of them states what was spent. The fee is a difference the reader computes, and the change is only another output to the same script. That is why a wallet displaying its own change as a payment is lying by layout rather than by arithmetic.</p>
+				<h3>3. Weight, not bytes</h3>
+				<p>Segregated witness moved the signature out of the bytes that every node stores and hashes, and the fee schedule followed: base bytes count four, witness bytes count one.</p>
+				<pre class="coin-code"><code>def weight(base, witness):
+    return base * 4 + witness
+
+
+def vsize(base, witness):
+    return -(-weight(base, witness) // 4)
+
+
+BASE_OVERHEAD = 10       # version, two counts, locktime
+WITNESS_OVERHEAD = 2     # the marker and flag bytes
+P2PKH_IN = (148, 0)      # 36 outpoint, 107 scriptSig, 4 sequence, 1 count
+P2WPKH_IN = (41, 107)    # the same 41 with an empty script, plus the witness
+P2PKH_OUT = 34
+P2WPKH_OUT = 31
+
+
+def shape(inputs, out_bytes):
+    base = BASE_OVERHEAD + sum(i[0] for i in inputs) + out_bytes
+    wit = sum(i[1] for i in inputs)
+    if wit:
+        wit += WITNESS_OVERHEAD
+    return base, wit
+
+
+for name, ins, outs in (('legacy 1 in 2 out', [P2PKH_IN], 2 * P2PKH_OUT),
+                        ('segwit 1 in 2 out', [P2WPKH_IN], 2 * P2WPKH_OUT),
+                        ('mixed 2 in 1 out', [P2PKH_IN, P2WPKH_IN], P2PKH_OUT)):
+    base, wit = shape(ins, outs)
+    print(name.ljust(17), 'weight', str(weight(base, wit)).rjust(5),
+          '| vsize', str(vsize(base, wit)).rjust(4),
+          '| fee at 2 sat/vB', vsize(base, wit) * 2)
+
+for rate in (1, 8, 50):
+    base, wit = shape([P2WPKH_IN], 2 * P2WPKH_OUT)
+    print('a segwit spend at', str(rate).rjust(2), 'sat/vB costs',
+          str(vsize(base, wit) * rate).rjust(4), 'satoshis')
+
+# output
+legacy 1 in 2 out weight   904 | vsize  226 | fee at 2 sat/vB 452
+segwit 1 in 2 out weight   561 | vsize  141 | fee at 2 sat/vB 282
+mixed 2 in 1 out  weight  1041 | vsize  261 | fee at 2 sat/vB 522
+a segwit spend at  1 sat/vB costs  141 satoshis
+a segwit spend at  8 sat/vB costs 1128 satoshis
+a segwit spend at 50 sat/vB costs 7050 satoshis</code></pre>
+				<p>One input and two outputs cost 226 units billed legacy, 141 billed segwit. The mixed row is the warning: a single legacy input in the same transaction pulls the average back up, which is what happens when you sweep an old printed key.</p>
+				<h3>4. When it will not confirm</h3>
+				<p>A transaction is not stuck because it was rejected. Nodes relay above a floor, miners take the pool by rate, and a transaction priced between those two lines simply waits.</p>
+				<pre class="coin-code"><code>MIN_RELAY = 1     # satoshis per vbyte: the floor a node forwards at
+target = 12       # what the mempool is charging right now
+
+# the same 1 in 2 out segwit spend from the block above
+stuck = vsize(*shape([P2WPKH_IN], 2 * P2WPKH_OUT))
+paid = stuck * MIN_RELAY
+
+# then a small 1 in 1 out spend of that stuck output
+child = vsize(*shape([P2WPKH_IN], P2WPKH_OUT))
+pair = stuck + child
+need = target * pair - paid
+
+print('the stuck parent is', stuck, 'vB and paid', paid, 'sat')
+print('the pair is', pair, 'vB, so at', target, 'sat/vB it needs', target * pair)
+print('the child pays', need, 'of its own =', round(need / child, 1), 'sat/vB')
+
+bump = target * stuck
+print('replace by fee instead:', bump, 'sat, which is', bump - paid, 'more')
+print('the only rule is beating', paid, '+ one relay cost', stuck * MIN_RELAY)
+
+# output
+the stuck parent is 141 vB and paid 141 sat
+the pair is 251 vB, so at 12 sat/vB it needs 3012
+the child pays 2871 of its own = 26.1 sat/vB
+replace by fee instead: 1692 sat, which is 1551 more
+the only rule is beating 141 + one relay cost 141</code></pre>
+				<p>Both escapes are in that arithmetic. Child pays for parent spends the stuck output in a new transaction big enough to lift the pair, which is why the child carries 26 sat/vB rather than 12. Replace by fee reissues the same spend under a new hash, and has only to outpay what was already paid.</p>
+				<p>Which route is open depends on a field you already set. The spend above carried the maximum sequence number, announcing the input is final and refusing replacement. A wallet that intends to bump signs a lower sequence instead, and one that does not leaves you only the child.</p>
+				<h3>5. What to read before you sign</h3>
+				<p>Read the outpoint first. A hardware wallet that shows a debit you cannot tie to an address you own assembled that input somewhere you did not look.</p>
+				<p>Read the change next, then the fee last, and read it as a number rather than a label: satoshis divided by your own vsize. Estimates come from what miners took in the last few blocks, so they are wrong on the first block after a spike. The fee is the one part of the document nobody can edit afterwards.</p>
+				<h3>Reference</h3>
+				<ul class="coin-sites">
+					<li><a href="https://en.bitcoin.it/wiki/Transaction" target="_blank" rel="noopener noreferrer">the field by field layout</a></li>
+					<li><a href="https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki" target="_blank" rel="noopener noreferrer">BIP 141, the weight rule</a></li>
+					<li><a href="https://bitcoinops.org/en/topics/replace-by-fee/" target="_blank" rel="noopener noreferrer">which sequence numbers allow a bump</a></li>
+					<li><a href="https://bitcoinops.org/en/topics/cpfp/" target="_blank" rel="noopener noreferrer">child pays for parent</a></li>
+					<li><a href="https://bitcoinops.org/en/topics/fee-estimation/" target="_blank" rel="noopener noreferrer">what your wallet is guessing</a></li>
+					<li><a href="https://en.bitcoin.it/wiki/Fee_estimation" target="_blank" rel="noopener noreferrer">how that guess is built</a></li>
+					<li><a href="https://mempool.space/" target="_blank" rel="noopener noreferrer">live rates behind the estimate</a></li>
+					<li><a href="/g4.html" rel="noopener">finding your transaction on an explorer</a></li>
+					<li><a href="/g5.html" rel="noopener">the keys that sign these inputs</a></li>
+					<li><a href="/g6.html" rel="noopener">sweeping a printed key</a></li>
+				</ul>
+			</div>
+		</div>
+
+	</div>
+	<script src="/js/coin-chrome.js" data-header="off"></script>
+</body>
+</html>

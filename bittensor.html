@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Bittensor - pu369.com" />
+    <title>Bittensor - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Bittensor</h2>
+				<img src="/img/bittensor.png" alt="Bittensor">
+					<pre class="coin-code"><code>from bip_utils import (
+    Bip39MnemonicGenerator, Bip39WordsNum, Bip39SeedGenerator,
+    Bip44, Bip44Coins
+)
+
+# 1. Generate a 12-word mnemonic
+mnemonic = Bip39MnemonicGenerator().FromWordsNumber(Bip39WordsNum.WORDS_NUM_12)
+print("mnemonic:", mnemonic)
+
+# 2. seed
+seed_bytes = Bip39SeedGenerator(mnemonic).Generate()
+
+# 3. Derive the Sui BIP44 path
+bip44_ctx = Bip44.FromSeed(seed_bytes, Bip44Coins.SUI).DeriveDefaultPath()
+
+# 4. address and private_key_hex
+address = bip44_ctx.PublicKey().ToAddress()
+private_key_hex = bip44_ctx.PrivateKey().Raw().ToHex()
+
+print("Sui address:", address)
+print("private_key (hex):", private_key_hex)</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Bittensor was started by Jacob Steeves and Ala Shaabana through a nonprofit called the Opentensor Foundation, and it is built on a whitepaper published under the name Yuma Rao, an author who has not been publicly identified. The problem it addresses is that modern machine learning is mostly produced by a few organizations with large budgets, while outside contributors who improve a model usually receive nothing. The answer is a ledger: define a task, let anyone run software that tries to solve it, and pay the best submissions in a token, so useful work can be rewarded without a company hiring the people who do it.</p>
+				<p>The mechanism is a set of specialized markets called subnets. On a subnet miners submit outputs, which might be a trained model, generated text, forecasts, compute time or storage, and validators score those submissions and publish rankings. A scoring rule named Yuma Consensus converts those rankings into token emissions, and holders stake tokens to back the validators and subnets they prefer, sharing in the emissions and in the losses when a choice turns out badly. That habit of staking on an estimate of quality is close to how a prediction market works, and the best known earlier project that paired machine learning with staked forecasts is Numerai, a crowdsourced modeling tournament founded in 2015. Bittensor's own documents describe it as a market for intelligence, and its documented origin is a planned Polkadot parachain, so the similarity to prediction markets is shared design logic rather than a stated succession.</p>
+				<h3>History</h3>
+				<p>The first network release, carrying the codename Kusanagi, went live in early 2021 and issued the initial TAO through mining, with no premine, no token sale and no venture round, and a later release took the codename Nakamoto. In March 2023 the project left the parachain framed setup for its own Substrate based chain called Subtensor, with the network name Finney, keeping the same token and issuance plan; the documentation still calls mainnet finney and the public test network test. Source accounts of that early period differ on details, so the codenames and the March 2023 migration are the firmest facts.</p>
+				<p>Two upgrades reshaped the economics. An update called Revolution, in October 2023, opened subnet creation to anyone, which turned the chain from a single market for models into a collection of markets. A second change, Dynamic TAO or dTAO, deployed in February 2025, gave each subnet its own alpha token that trades against TAO and let that market price influence how much emission the subnet receives. Total supply is capped at 21 million TAO and, unlike Bitcoin, the emission reductions are triggered by how much has been issued rather than by block height; the official documentation records the first halving as occurring in December 2025.</p>
+				<p>Governance sits with the Opentensor Foundation, and protocol upgrades are authorized through a small multisig, which draws the recurring criticism that a handful of named parties control a network that calls itself permissionless. The chain has also entered a safe mode twice: in July 2024 after a malicious package on the public Python index was found stealing wallet files from people who installed it, and in May 2025 when a runaway batch call overloaded the chain. In both cases blocks kept being produced while transactions were paused. In April 2026 a public dispute saw a large subnet operator leave with several subnets while alleging unilateral use of the multisig, after which Steeves said subnet governance would move toward community voting. The foundation is funded from a share of block emission rather than from investors.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The snippet on this page is the weakest of the three here, so read it carefully. It runs a generic BIP-44 derivation, the Bitcoin style recipe, and prints an address from a different ecosystem; a TAO wallet created that way is not something you should fund. Bittensor keys use the sr25519 signature scheme, with ed25519 also supported, and addresses are SS58 strings built with prefix 42, which is why every mainnet address begins with the digit 5. Real wallets are made with the command line tool btcli or with a Substrate aware wallet, and they produce two keys with different jobs: a coldkey that holds and moves funds, and a hotkey that signs work on a subnet and has to live on the machine running that software. Paste the coldkey address into a block explorer such as Taostats to see the balance, transfers, staking positions and subnet activity.</p>
+				<p>The holding options fall into familiar groups. You can run your own node and manage keys with btcli, which is the standard setup for anyone actually operating on the network. You can use a browser extension wallet made for Substrate chains, since the documentation names Talisman, the Polkadot.js extension and SubWallet, and Ledger devices are supported for cold storage. You can use a mobile wallet that produces the same SS58 format. Or you can leave coins on an exchange. Because the address style is shared with other Substrate chains, confirm the network before sending and check that the explorer shows mainnet. The usual warning applies in full: the private key or the seed phrase controls the funds outright, so never paste either one into a website, an explorer, a recovery form or a message from someone offering to help.</p>
+				<h3>Check Bittensor Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://taostats.io" target="_blank" rel="noopener noreferrer">https://taostats.io</a> - accounts, blocks and subnet data</li>
+					<li><a href="https://taoshi.io" target="_blank" rel="noopener noreferrer">https://taoshi.io</a> - accounts, blocks and validator data</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://www.bittensor.com" target="_blank" rel="noopener noreferrer">Official website</a></li>
+					<li><a href="https://www.bittensor.com/whitepaper" target="_blank" rel="noopener noreferrer">Whitepaper</a></li>
+					<li><a href="https://docs.learnbittensor.org" target="_blank" rel="noopener noreferrer">Official documentation</a></li>
+					<li><a href="https://github.com/opentensor/subtensor" target="_blank" rel="noopener noreferrer">Chain source code</a></li>
+					<li><a href="https://github.com/opentensor/btcli" target="_blank" rel="noopener noreferrer">Command line wallet tool</a></li>
+					<li><a href="https://github.com/opentensor/bittensor" target="_blank" rel="noopener noreferrer">Python software development kit</a></li>
+					<li><a href="https://taostats.io" target="_blank" rel="noopener noreferrer">Block explorer</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

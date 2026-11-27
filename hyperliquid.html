@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Hyperliquid - pu369.com" />
+    <title>Hyperliquid - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Hyperliquid</h2>
+				<img src="/img/hyperliquide.png" alt="Hyperliquid">
+					<pre class="coin-code"><code>from eth_account import Account
+
+
+account = Account.create()
+
+print("address(Hyperliquid):", account.address)
+print("private_key:", account.key.hex())</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Hyperliquid is a layer 1 blockchain built for one application, a perpetual futures exchange, along with the general purpose environment that grew up beside it. It was created by a small team of engineers with trading backgrounds and launched in 2023 without venture financing, paid for instead from the group's own trading profits. The team is pseudonymous. One co-founder, Jeff Yan, is named in press coverage and in a securities filing and has answered questions publicly, while most contributors publish under usernames, so trust in the project rests on its on-chain record and its published interface rather than on a list of identifiable employees.</p>
+				<p>The problem it attacks is the gap between speed and settlement. Most on-chain derivatives venues keep the order book off chain and put only the resulting trades on chain, which means traders depend on the operators for matching and for what actually happened at a given moment. Hyperliquid makes the exchange part of the chain state. Its core layer keeps a central limit order book, margin requirements, funding rates and liquidations inside the ledger, and its consensus design, described as HyperBFT and drawn from the HotStuff family, finalizes in a fraction of a second, which is fast enough that placing and cancelling orders on chain is usable. A second environment, HyperEVM, lets outside contracts read that order book and write to it through dedicated built in calls, so lending markets and automated strategies can be built on the same state.</p>
+				<h3>History</h3>
+				<p>The exchange opened in 2023 taking stablecoin deposits bridged in from another network, and it spread through a points program started in November 2023 that measured trading activity. On November 29, 2024 the token HYPE was issued under a fixed supply of one billion, with a large share airdropped at once to program participants and the rest reserved for future emissions and for contributors; none of it was sold to venture investors or to exchanges. Validator staking followed at the end of 2024 with a self-stake requirement to run a validator and delegation open to holders. HyperEVM opened to the public in February 2025.</p>
+				<p>Improvements are numbered rather than branded. HIP-1 set a standard for native tokens and on-chain spot listings, HIP-2, called Hyperliquidity, added a protocol level liquidity engine so a new spot book opens with depth instead of an empty chart, and HIP-3, activated on mainnet in October 2025, let outside builders deploy their own perpetual market infrastructure by posting a large stake that can be confiscated if the deployment misbehaves, with further markets allocated through recurring auctions. The Assistance Fund, which receives much of the protocol fee income and buys tokens back, is presented in the project materials as the engine behind the token.</p>
+				<p>The controversies follow the concentration the design accepts. In January 2025 an employee of a large staking company published an open letter describing closed validator software, thin documentation, reliance on the operators' own API and a concentrated distribution of stake; the team answered that the code would be open sourced once it was stable and safe, and the validator client has remained closed since. In March 2025 an attacker pushed an oracle price out of line and validators responded by delisting that market and force settling positions, which supporters called protecting a shared vault and critics called proof that a small validator set can overwrite outcomes. A similar manipulation episode in November 2025 left bad debt in that same vault. Upgrades, listings and delistings are decided by validator votes.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The snippet here prints an ordinary Ethereum style address beginning with 0x and the private key behind it, and that address is a valid account on HyperEVM. It is not, however, where your trading money sits. A deposit travels through a bridge contract on another network and is credited to a perps account inside the exchange application state on the layer 1, so collateral, positions, funding and liquidation risk live in the exchange's own records rather than in a wallet balance a general explorer would show. Checking what you own therefore means two views: the layer 1 account, which holds the native token and any spot assets, and the perps account, which holds margin, positions and anything you staked to a validator or placed in a vault. The exchange interface shows both, and its public info endpoint returns clearinghouse state for an address.</p>
+				<p>Most people end up holding a wallet that only signs and leaving the money in the exchange state. The practical categories are an EVM browser extension or mobile wallet connected to the app, a hardware wallet doing the same job with the key kept offline, a staking or vault position managed inside the app, and custody on a centralized exchange, which here means trusting a protocol whose operators are pseudonymous. Two habits matter more than usual. Many traders create a separate agent or API wallet for order signing, because those wallets cannot withdraw, so the key that touches the market hourly cannot move funds. The project's own explorer and independent ones such as HypurrScan show layer 1 transfers next to perps activity. As always, the private key or the seed phrase controls everything it guards, so never paste it into a website, an explorer or a support message.</p>
+				<h3>Check Hyperliquid Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://app.hyperliquid.xyz/explorer" target="_blank" rel="noopener noreferrer">https://app.hyperliquid.xyz/explorer</a> - the official explorer for blocks and fills</li>
+					<li><a href="https://hypurrscan.io" target="_blank" rel="noopener noreferrer">https://hypurrscan.io</a> - address pages for spot and perp balances</li>
+					<li><a href="https://hyperdash.com" target="_blank" rel="noopener noreferrer">https://hyperdash.com</a> - per address trade history and PnL</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://hyperliquid.xyz" target="_blank" rel="noopener noreferrer">Official website</a></li>
+					<li><a href="https://app.hyperliquid.xyz" target="_blank" rel="noopener noreferrer">Exchange application</a></li>
+					<li><a href="https://app.hyperliquid.xyz/explorer" target="_blank" rel="noopener noreferrer">Project block explorer</a></li>
+					<li><a href="https://hyperliquid.gitbook.io/hyperliquid-docs" target="_blank" rel="noopener noreferrer">Official documentation</a></li>
+					<li><a href="https://github.com/hyperliquid-dex/hyperliquid-python-sdk" target="_blank" rel="noopener noreferrer">Python API client</a></li>
+					<li><a href="https://hypurrscan.io" target="_blank" rel="noopener noreferrer">Independent explorer</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

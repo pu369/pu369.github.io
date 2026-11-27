@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Litecoin - pu369.com" />
+    <title>Litecoin - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Litecoin</h2>
+				<img src="/img/litecoin.png" alt="Litecoin">
+					<pre class="coin-code"><code>from libit import ltc
+
+wallet = ltc()
+print("address:", wallet['address'])
+print("private_key:", wallet['private_key'])</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Litecoin was created by Charlie Lee, a former Google engineer who had worked on Bitcoin Core, and announced on a Bitcoin forum in October 2011 as a lighter companion to Bitcoin rather than a rival philosophy. The design kept almost everything: blocks of transactions, unspent outputs, the same scripting model and proof of work. What changed was the pacing and the mining function. Lee set the target block interval at two and a half minutes instead of ten, so confirmations arrive about four times as often, and he chose scrypt, a memory intensive hash function, instead of the SHA-256 that Bitcoin uses. Scrypt was expected to stay friendly to hobbyist miners for longer and to spread mining away from the hardware companies that were beginning to dominate bitcoin.</p>
+				<p>Lee released the network within weeks of announcing it in October 2011, which makes Litecoin one of the earliest projects to survive the first wave of imitations. His summary of the relationship, digital silver to Bitcoin's digital gold, stuck even though it is a slogan rather than a specification, and he has described the goal as a cheaper and faster payment companion that also acts as a testing ground for ideas later carried into Bitcoin. His most discussed personal decision came in 2017, when he sold the litecoins he had mined and acknowledged the conflict of interest that a founder with a large stake creates. He has continued to work on the project through the Litecoin Foundation, a nonprofit he helped establish.</p>
+				<h3>History</h3>
+				<p>The chain launched with 50 litecoins per block, a maximum supply of 84 million coins and a halving schedule modeled on Bitcoin's, with the first reduction in 2015 taking the reward to 25 litecoins. Its defining economic feature is merged mining: because scrypt work can be reused, the same hashing effort that secures Dogecoin can also submit blocks for Litecoin, so pools pay from two chains at once and an attacker has to overcome both. The trade off is that much of the hash power sits with a few pool operators, a recurring concern for a chain of this size. Segregated Witness arrived in 2017, adopted from the Bitcoin work, which removed transaction malleability and made payment channels practical.</p>
+				<p>Later upgrades mostly followed Bitcoin with a delay. CheckTemplateVerify, a scripting change that makes certain channel constructions cheaper, and the Lightning Network itself both became usable here. The biggest addition was MimbleWimble Extension Blocks, usually called MWEB, an optional privacy layer that places transactions in separate extension blocks where the amounts are hidden. It was enabled in 2022 alongside this chain's Taproot activation, so users could send shielded litecoin while the rest of the ledger stayed visible. That layer turned out to be the weak point. In April 2026 a previously unknown flaw was used to draw coins out of the MWEB pool and to disrupt several mining pools, and miners coordinated to adopt a version of the chain without the malicious blocks, rolling back about half an hour of history and prompting an emergency release and a public apology.</p>
+				<p>Litecoin is developed mainly by a core team associated with the Litecoin Foundation, which also funds educational material and wallet projects such as the Litewallet mobile app, although the foundation has no special authority over the protocol. There is no on chain treasury and no paid node layer, so development is funded from donations and from businesses that benefit from the network. Changes follow the same proposal style process used by Bitcoin, with drafts reviewed in public and node operators deciding what to run.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The snippet on this page imports a litecoin module from the libit package and prints a wallet record holding an address and the matching private key. A freshly generated litecoin address normally begins with the letter L, while Pay-to-Script-Hash versions start with M and the newer bech32 form starts with ltc1, and none of those strings can move anything by themselves, since only the private key can sign. Paste just the public address into an explorer such as Litecoin Space or the Blockchair litecoin explorer and you get the confirmed balance, the unspent outputs behind it, the transaction list and the number of confirmations on each entry. Because the code created a brand new key at run time, expect a balance of zero, which means the derivation worked rather than that funds are missing.</p>
+				<p>For holding, the same four categories apply with litecoin specific software. A full node using Litecoin Core downloads and verifies the entire chain, which is less burdensome than bitcoin, and gives you the strictest form of self custody. Light and mobile wallets, including Electrum based clients and the Litewallet app, keep the key on your device while relying on a server for blockchain data. Hardware wallets from the major vendors support litecoin, so the seed stays on a separate device. An exchange balance is a claim against the company rather than coins you control, and it can be frozen or lost along with the firm. Whoever has your private key or seed phrase has full control of the money, so never paste either into a website, a support chat or an email, and treat any service that asks for one as fraudulent.</p>
+				<h3>Check Litecoin Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://litecoinspace.org" target="_blank" rel="noopener noreferrer">https://litecoinspace.org</a> - Litecoin full node chain data</li>
+					<li><a href="https://blockchair.com/litecoin" target="_blank" rel="noopener noreferrer">https://blockchair.com/litecoin</a> - filterable chain data</li>
+					<li><a href="https://sochain.com/ltc" target="_blank" rel="noopener noreferrer">https://sochain.com/ltc</a> - balance history and unconfirmed checks</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://litecoin.org" target="_blank" rel="noopener noreferrer">Official website</a></li>
+					<li><a href="https://download.litecoin.org" target="_blank" rel="noopener noreferrer">Litecoin Core downloads</a></li>
+					<li><a href="https://github.com/litecoin-project/litecoin" target="_blank" rel="noopener noreferrer">Source code repository</a></li>
+					<li><a href="https://litecoinspace.org" target="_blank" rel="noopener noreferrer">Block explorer, Litecoin Space</a></li>
+					<li><a href="https://blockchair.com/litecoin" target="_blank" rel="noopener noreferrer">Block explorer, Blockchair</a></li>
+					<li><a href="https://litecoin.com/learningcenter" target="_blank" rel="noopener noreferrer">Litecoin learning center</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

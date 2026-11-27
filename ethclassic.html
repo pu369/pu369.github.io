@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Ethereum Classic - pu369.com" />
+    <title>Ethereum Classic - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Ethereum Classic</h2>
+				<img src="/img/ethclassic.png" alt="Ethereum Classic">
+					<pre class="coin-code"><code>from eth_account import Account
+
+account = Account.create()
+
+print("address (ETC):", account.address)
+print("private_key:", account.key.hex())</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Ethereum Classic is the original Ethereum ledger, the one whose history was never rewritten. When the network forked at block 1,920,000 in July 2016 to undo The DAO theft, the chain that kept the pre-fork rules and the full transaction history carried on under the name Classic. Its technical surface matches Ethereum: an account model, the Ethereum Virtual Machine, 20 byte addresses beginning with 0x, and Solidity smart contracts, which is why Ethereum wallets and tools usually work after a network switch. What differs is the philosophy attached to it. Many participants treat the immutability of confirmed history as the property that makes a neutral ledger worth using at all, and argue that rolling back transactions hands precedent to whoever holds enough voting weight to edit the past.</p>
+				<p>The other big difference is money and consensus. Classic stayed with proof-of-work mining, and its issuance follows ECIP-1017, a monetary policy adopted through the community's Ethereum Classic Improvement Proposal process that replaces the original unlimited issuance with a declining schedule capped at 210,700,000 ETC; the block reward steps down over time instead of switching off, which is why the project is often described as a smart contract platform bolted to a hard-capped asset. Mining uses Etchash, an algorithm adjusted in the 2020 Phoenix upgrade at block 11,700,000 to keep consumer GPUs useful rather than pushing the work onto specialized hardware. Blocks arrive roughly every 13 seconds, and transaction fees, metered as gas and paid in ETC, behave much like they do on Ethereum.</p>
+				<h3>History</h3>
+				<p>The split itself was messy and small at first. Both sides shared the same code base and largely the same developers, and for months the Classic chain was kept alive mainly by miners who simply carried on mining plus a handful of node operators who insisted on the original history. Exchanges separated the ETH and ETC tickers through late 2016 and 2017, and anyone holding ether before block 1,920,000 ended up with a balance on each side. The Classic chain also inherited Ethereum's difficulty bomb, the code that steadily inflates mining difficulty to force everyone toward proof of stake. Because that chain had no staking plan, ECIP-1041 removed the bomb at block 5,900,000 in May 2018, which is what made long-term proof-of-work operation possible.</p>
+				<p>Development was rebuilt in the open. Protocol changes go through the ECIP process defined by ECIP-1000, and accepted forks include Atlantis in January 2020 and Agharta in March 2020, which re-aligned the virtual machine with the wider Ethereum ecosystem, followed later in 2020 by Phoenix, which introduced Etchash, and Thanos, which prepared the chain for Ethereum-compatible transactions. The organizations paying for this work are deliberately separate from Ethereum's: the non-profit ETC Cooperative supports core protocol and community work, Ethereum Classic Labs invests in companies building on the chain, and the ETC Grants DAO, started by miners and ecosystem backers, funds smaller open-source projects.</p>
+				<p>The hardest question Classic faces is security rather than features. Its hash rate sits far below what Ethereum commanded before The Merge, and in 2020 the chain was hit by a series of deep reorganizations in which an attacker rewound confirmed blocks and double-spent, incidents the community documents and explains in its own writing on 51% attacks. Those episodes are why the project's guides tell users and exchanges to wait for many confirmations and why bridges into the chain are treated carefully. Since then the chain has continued to mine, kept its emission schedule intact after Ethereum abandoned proof of work in September 2022, and held on to a group of holders and miners who want a smart contract chain where mining, not staking, sets the security budget.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The snippet here calls Account.create() and prints a line labelled address (ETC) together with a private key. It generates a fresh random keypair locally, and that keypair is valid on any Ethereum-compatible chain, but this page is about Ethereum Classic specifically, so the useful next step is looking the address up on a Classic explorer. Nothing on chain is created or changed by running the code, and a brand new address always reports a zero balance until somebody sends funds to it.</p>
+				<p>To check the balance, copy only the public address into Blockscout for the ETC mainnet, or into a wallet pointed at the Classic network, and you will see ETC, tokens and transaction history without exposing anything secret. If you buy ETC on an exchange, withdraw it on the Ethereum Classic network and not the Ethereum network, because the same address string on the wrong chain is a quick way to send value somewhere the recipient cannot use it. Fees are paid in ETC, so a wallet with zero ETC cannot send even if it holds tokens. And the same warning applies as everywhere else: the private key or seed phrase is the money itself, so never paste it into a website, a DM, or a support form, because any service that asks for it is stealing from you.</p>
+				<h3>Check Ethereum Classic Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://blockscout.com/etc/mainnet" target="_blank" rel="noopener noreferrer">https://blockscout.com/etc/mainnet</a> - the primary ETC explorer</li>
+					<li><a href="https://blockchair.com/ethereum-classic" target="_blank" rel="noopener noreferrer">https://blockchair.com/ethereum-classic</a> - ETC data in a multichain explorer</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://ethereumclassic.org" target="_blank" rel="noopener noreferrer">Ethereum Classic official site</a></li>
+					<li><a href="https://ecips.ethereumclassic.org/" target="_blank" rel="noopener noreferrer">ECIPs, the improvement proposal archive</a></li>
+					<li><a href="https://github.com/ethereumclassic" target="_blank" rel="noopener noreferrer">Ethereum Classic organization on GitHub</a></li>
+					<li><a href="https://blockscout.com/etc/mainnet" target="_blank" rel="noopener noreferrer">Blockscout explorer for ETC mainnet</a></li>
+					<li><a href="https://ethereumclassic.org/blog/2023-12-12-using-the-new-blockscout-user-interface/" target="_blank" rel="noopener noreferrer">Official guide to using the Blockscout interface</a></li>
+					<li><a href="https://ethereumclassic.org/blog/2023-11-21-what-is-a-51-attack" target="_blank" rel="noopener noreferrer">Official explainer on what a 51% attack is</a></li>
+					<li><a href="https://en.wikipedia.org/wiki/Ethereum_Classic" target="_blank" rel="noopener noreferrer">Ethereum Classic reference article</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

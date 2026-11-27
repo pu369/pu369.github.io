@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Arbitrum - pu369.com" />
+    <title>Arbitrum - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Arbitrum</h2>
+				<img src="/img/arbitrum.png" alt="Arbitrum">
+					<pre class="coin-code"><code>from web3 import Web3
+
+# new EVM account(address + private_key)
+account = Web3().eth.account.create()
+
+print("address (Arbitrum):", account.address)
+print("private_key:", account.key.hex())</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Arbitrum is a layer-2 chain that exists because Ethereum mainnet got expensive. In 2021, when NFT mints and DeFi arbitrage competed for the same block space, a routine swap could cost more in fees than many users were willing to pay, and Ethereum's preferred answer became rollups: run the transactions somewhere else, but publish enough information about them to Ethereum that anyone can re-compute the results. Arbitrum does exactly that. A sequencer orders and executes transactions off chain, compressed transaction data is posted to contracts on Ethereum, and security comes from that base layer data rather than from a separate validator set. Fees drop to a small fraction of the mainnet equivalent while addresses, tokens and Solidity contracts keep the shape developers already know.</p>
+				<p>It is an optimistic rollup, and the word optimistic describes how the system handles doubt. Blocks are produced quickly and their results are assumed valid; the chain posts state roots to Ethereum with a challenge window attached. Anyone who disagrees can open an interactive dispute, a bisection game in which two sides narrow their disagreement down to a single computation step that an Ethereum contract then executes and checks. That design is why money leaving the chain is slow: the standard bridge waits out roughly seven days of challenge time before a withdrawal can be claimed on mainnet, while deposits from Ethereum into Arbitrum usually land in minutes. ETH pays gas on the network, not the ARB token, and the private key that controls your Ethereum address controls the same address on Arbitrum.</p>
+				<h3>History</h3>
+				<p>The research predates the product. Arbitrum grew out of academic work on scalable, verifiable smart-contract execution carried out at Princeton, and the company behind it, Offchain Labs, was founded in 2018 by Steven Goldfeder, Ed Felten and Harry Kalodner. After a testnet phase in 2020, the public mainnet now called Arbitrum One opened to anyone in late August 2021, exactly as Ethereum's fee spike made rollups the most discussed scaling plan in the ecosystem. A major rewrite named Nitro replaced the original stack in August 2022, bringing near exact virtual machine compatibility, cheaper data compression and WebAssembly execution. The same month brought Arbitrum Nova, an AnyTrust chain that hands transaction data to a small committee instead of Ethereum to push fees even lower, and later came Stylus for non-Solidity languages and Orbit, a toolkit that lets teams launch their own Arbitrum-style chains.</p>
+				<p>The token arrived together with governance. On 23 March 2023 Arbitrum distributed ARB to addresses that had used Arbitrum One and Arbitrum Nova, based on an activity snapshot taken earlier that year, and the same event created the Arbitrum DAO. ARB holders propose and vote on protocol upgrades and on how the treasury is spent, and they elect a 12-member Security Council that can act quickly during an incident. ARB is strictly a governance token: it does not secure the chain and is not needed to pay fees. The first months of on-chain voting were a rough education in token politics, after which the foundation moved a large share of its remaining tokens under locked, budget-governed control and the DAO lowered the holding threshold needed to put a proposal on chain.</p>
+				<p>The longest-standing criticism was trust: one sequencer run by the company, and a small allowlist of validators who were the only parties permitted to post and challenge state roots. BoLD, short for Bounded Liquidity Delay, targets the second half of that problem. It puts a hard time bound on disputes so an attacker cannot stall them forever, and it lets anyone participate as a validator. Shipped on a testnet in April 2024, it went live on Arbitrum One and Arbitrum Nova in February 2025, replacing the allowlist with permissionless validation. The sequencer is still operated centrally, with its fee revenue directed to the DAO treasury, and that remains the next piece the community is working to decentralize.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The code on this page calls Web3().eth.account.create() and prints an address labelled Arbitrum along with its private key. Keys are not issued per chain: the same address works on Ethereum, on OP Mainnet and on Arbitrum, because it is derived from a public key rather than registered anywhere. Running the snippet creates a new random key each time and touches nothing on chain, so a zero balance in the explorer is the correct and expected outcome.</p>
+				<p>The trap specific to a rollup is that ETH sitting on Ethereum is not yet ETH on Arbitrum. Check the right ledger by pasting only the public address into an Arbitrum explorer, arbiscan.io for Arbitrum One or nova.arbiscan.io for Nova, and use the official bridge at bridge.arbitrum.io to move value between the layers, remembering that deposits take minutes while a standard withdrawal waits out the roughly seven-day challenge window. Keep a little ETH on whichever layer you are actually using, because a balance on one chain cannot pay gas on the other. And the standing rule applies everywhere: the private key or seed phrase is the money, so never paste it into a website or send it to anyone who claims to be support.</p>
+				<h3>Check Arbitrum Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://arbiscan.io" target="_blank" rel="noopener noreferrer">https://arbiscan.io</a> - the main Arbitrum One tracker</li>
+					<li><a href="https://explorer.arbitrum.io" target="_blank" rel="noopener noreferrer">https://explorer.arbitrum.io</a> - the official explorer entry point</li>
+					<li><a href="https://nova.arbiscan.io" target="_blank" rel="noopener noreferrer">https://nova.arbiscan.io</a> - addresses on Arbitrum Nova</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://docs.arbitrum.io" target="_blank" rel="noopener noreferrer">Arbitrum documentation portal</a></li>
+					<li><a href="https://bridge.arbitrum.io" target="_blank" rel="noopener noreferrer">Official Arbitrum bridge</a></li>
+					<li><a href="https://arbiscan.io" target="_blank" rel="noopener noreferrer">Arbiscan explorer for Arbitrum One</a></li>
+					<li><a href="https://nova.arbiscan.io" target="_blank" rel="noopener noreferrer">Arbiscan explorer for Arbitrum Nova</a></li>
+					<li><a href="https://explorer.arbitrum.io" target="_blank" rel="noopener noreferrer">Arbitrum One block explorer</a></li>
+					<li><a href="https://arbitrum.foundation" target="_blank" rel="noopener noreferrer">Arbitrum Foundation</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

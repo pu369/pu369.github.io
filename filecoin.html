@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Filecoin - pu369.com" />
+    <title>Filecoin - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Filecoin</h2>
+				<img src="/img/filecoin.png" alt="Filecoin">
+					<pre class="coin-code"><code>from bip_utils import (
+    Bip39MnemonicGenerator, Bip39WordsNum, Bip39SeedGenerator,
+    Bip44, Bip44Coins, Bip44Changes,
+    FilSecp256k1AddrEncoder
+)
+
+# 1. Generate a 12-word BIP39 mnemonic
+mnemonic = Bip39MnemonicGenerator().FromWordsNumber(Bip39WordsNum.WORDS_NUM_12)
+print("mnemonic:", mnemonic)
+
+# 2. mnemonic -&gt; seed
+seed_bytes = Bip39SeedGenerator(mnemonic).Generate()
+
+# 3. Derive the Filecoin BIP44 path: m/44'/461'/0'/0/0
+bip44_ctx = Bip44.FromSeed(seed_bytes, Bip44Coins.FILECOIN)
+addr_ctx = (
+    bip44_ctx.Purpose()
+    .Coin()
+    .Account(0)
+    .Change(Bip44Changes.CHAIN_EXT)
+    .AddressIndex(0)
+)
+
+# 4. Private key and public key
+private_key = addr_ctx.PrivateKey().Raw().ToHex()
+public_key = addr_ctx.PublicKey().RawCompressed().ToBytes()
+
+# 5. Encode the Filecoin f1 address with bip_utils
+address = FilSecp256k1AddrEncoder.EncodeKey(public_key)
+
+print("private_key (hex):", private_key)
+print("public_key (hex):", public_key.hex())
+print("Filecoin address (f1):", address)</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Filecoin began as the payment layer attached to a storage project. Around 2014 Juan Benet started IPFS, the InterPlanetary File System, as a way of naming files by what they contain instead of by the machine serving them, so that one document keeps a single identifier no matter who distributes it. Content addressing solves naming and retrieval but says nothing about persistence: somebody still has to keep the bytes on a disk and stay online. Filecoin adds a blockchain whose job is to create a verifiable market for storage. Clients pay to have data kept, providers earn tokens for proving they still hold exactly what they promised, and the protocol checks those claims with proofs of replication and proofs of spacetime rather than with a service agreement.</p>
+				<p>The money came from token sales, which is the second half of the origin story. Protocol Labs, the company Benet founded to develop IPFS and Filecoin, sold FIL to outside investors privately in 2015 and then in a public sale in August 2017 that took in on the order of two hundred million dollars in a very short window, alongside a portion reserved for what became the Filecoin Foundation. A raise of that size creates obligations as well as resources. Regulators examined whether the tokens had been offered as investment contracts, and the vesting terms chosen for the 2017 distribution later became the center of a fight with storage providers who could not cover hardware costs. Filecoin therefore started as a research program with a large budget and a legal structure built around nonprofit entities, and both facts still show in how it is run.</p>
+				<h3>History</h3>
+				<p>The path to launch slipped repeatedly. Test networks ran through 2019 and 2020, including incentive programs such as the Space Race that paid tokens for onboarding real data, and the public mainnet finally started on October 15, 2020. Almost immediately the network hit its first governance crisis. Slowly vesting rewards left small and mid sized providers unable to pay for the equipment that proving requires, and by the end of 2020 the community had adopted FIP0004, which released a quarter of a provider's earned rewards immediately and shortened the schedule for the rest. Rewriting emission rules because the people supplying actual storage complained is a clear demonstration of how protocol parameters and economic pressure interact.</p>
+				<p>The following years turned a single purpose chain into a programmable one. Early Filecoin expressed its storage market through purpose built actors rather than through contracts. The decisive change was the Filecoin Virtual Machine, activated on mainnet in 2023, which let arbitrary smart contracts run alongside the storage market, followed by EVM compatibility so that familiar Ethereum tools could connect. Governance formalized around Filecoin Improvement Proposals, drafted and debated in public and then adopted by the client implementations that node operators run. On the consensus side, Expected Consensus orders blocks while the proofs back the storage claims, and a fast finality mechanism known as F3 was developed afterward to shorten confirmation times.</p>
+				<p>Responsibility is divided among institutions. The Filecoin Foundation is a nonprofit that supports open governance, runs grant programs, handles policy work and funds ecosystem activity, and a companion nonprofit dedicated to the decentralized web was created out of assets raised in the token sales. Protocol Labs remains the company most associated with the original research and still contributes engineering, while implementations such as Lotus and Venus are maintained openly. None of these bodies can dictate the chain, because a change takes effect only once the software that operators choose to run has shipped it, so upgrade dates are negotiated publicly with the largest storage providers.</p>
+				<h3>Checking Your Balance</h3>
+				<p>Checking a Filecoin balance feels different because of the data model, not the wallet. The chain is built around actors: every account, every storage provider and every smart contract is an actor with its own state, so there is no simple table of addresses with amounts beside them. The snippet on this page derives a secp256k1 key pair from a twelve word recovery phrase and prints a public key, a private key, and an f1 address, which is a hashed form of that public key. Paste the f1 address into an explorer and the tool resolves it to the actor that actually holds the money, frequently a short ID address beginning with f0, then shows that actor's balance. You will also meet f2 addresses for actor hashes, f3 addresses using BLS signatures, and f4 addresses delegated from other networks, while test networks use a t prefix.</p>
+				<p>Once that indirection makes sense, viewing a balance is easy. Explorer pages show the available balance, any locked or vesting portion, the message counter, and the full transaction history, and several independent explorers cover the network. From a command line, the Lotus reference node keeps keys in its own wallet and a balance command prints the same figure for an address you control. A storage provider's balance is more than spendable FIL, because part of it is collateral tracked by the storage power, reward and verified registry actors and released only when sectors expire or are terminated. Wallets run from full node command lines through browser extensions and mobile apps to hardware wallet support and exchange custody. The usual caution holds: the private key beside that address controls the funds completely, so never type or paste a private key or seed phrase into any website.</p>
+				<h3>Check Filecoin Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://filfox.info" target="_blank" rel="noopener noreferrer">https://filfox.info</a> - addresses, messages and storage deals</li>
+					<li><a href="https://filscan.io" target="_blank" rel="noopener noreferrer">https://filscan.io</a> - addresses, messages and miner stats</li>
+					<li><a href="https://beryx.zondax.ch" target="_blank" rel="noopener noreferrer">https://beryx.zondax.ch</a> - addresses, messages and CID lookups</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://filecoin.io/" target="_blank" rel="noopener noreferrer">Filecoin official site</a></li>
+					<li><a href="https://docs.filecoin.io/" target="_blank" rel="noopener noreferrer">Filecoin documentation</a></li>
+					<li><a href="https://docs.filecoin.io/networks/mainnet/explorers" target="_blank" rel="noopener noreferrer">List of Filecoin explorers in the docs</a></li>
+					<li><a href="https://github.com/filecoin-project/lotus" target="_blank" rel="noopener noreferrer">Lotus reference node source</a></li>
+					<li><a href="https://filfox.info/" target="_blank" rel="noopener noreferrer">Filfox block explorer</a></li>
+					<li><a href="https://filscan.io/" target="_blank" rel="noopener noreferrer">Filscan block explorer</a></li>
+					<li><a href="https://fil.org/" target="_blank" rel="noopener noreferrer">Filecoin Foundation</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

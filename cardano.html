@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Cardano - pu369.com" />
+    <title>Cardano - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Cardano</h2>
+				<img src="/img/cardano.png" alt="Cardano">
+					<pre class="coin-code"><code>from pycardano import Address, Network, PaymentSigningKey, PaymentVerificationKey
+
+# 1. private key(sign)
+sk = PaymentSigningKey.generate()
+
+# 2. Private key -&gt; public key
+vk = PaymentVerificationKey.from_signing_key(sk)
+
+# 3. Choose Network.TESTNET or Network.MAINNET
+address = Address(payment_part=vk.hash(), network=Network.MAINNET)
+
+print("private key (hex):", sk.payload.hex())
+print("address:", address)</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Cardano was started in 2015 by Charles Hoskinson, one of the co-founders of Ethereum, who left that project after a dispute over whether it should operate as a nonprofit and then founded the engineering firm Input Output, commonly known as IOHK, with Jeremy Wood. The stated aim was a blockchain built the way other engineering fields build things: write the idea up as a research paper, have academics pick at it, implement it only after it survives review, and only then put it on a live network. The proof-of-stake protocol at the center of the chain, Ouroboros, came out of that process and is the part most often cited by researchers, because it was among the first stake-based consensus designs with a formal security argument behind it.</p>
+				<p>The second decision was about organization rather than speed. Work was split between three bodies with different jobs, IOHK for research and engineering, the Cardano Foundation for stewardship and standards, and Emurgo for commercial development, and the roadmap was cut into named eras after historical figures, from Byron through Shelley, Goguen, Basho and Voltaire. The platform carries the name of Gerolamo Cardano, a sixteenth-century Italian scholar, while the coin honors Ada Lovelace, who is often described as the first programmer. Underneath, the ledger is a variant of the unspent transaction model that Bitcoin uses rather than the account model Ethereum chose, which is why Cardano feels different to use and to build on.</p>
+				<h3>History</h3>
+				<p>Sales during 2017 funded the first release, and the network went live in September of that year in what became the Byron era. The upgrades that followed arrived slowly and in order: Shelley introduced delegation and stake pools through a long incentivized testnet period and finished on the main network in 2021, Allegra added time locked transactions, Mary switched on native tokens, and Alonzo in September 2021 finally turned on smart contracts written in a language called Plutus. Milestone broadcasts came with bumps, including a widely mocked technical failure during the Alonzo announcement, and the project has repeatedly answered criticism that its pace trades usefulness for ceremony.</p>
+				<p>The bigger arguments have been about who holds influence. For years development depended on the founding companies, and the engineering firm reorganized in 2024 while a membership organization called Intersect took over much of the governance work. The Chang hard fork in September 2024 put the CIP-1694 model on-chain, giving holders votes exercised through elected delegates, stake pool operators and a constitutional committee, and the Plomin fork in early 2025 finished that transition so that treasury spending and protocol rules now sit with community bodies. Turnout in the first governance cycles was small, which critics read as evidence that real weight still rests with a handful of large stakeholders.</p>
+				<p>Today changes are written up as Cardano Improvement Proposals, the network runs on delegated proof-of-stake, and the money for ecosystem work comes from an on-chain treasury built from a share of fees and early issuance, which the community draws down by vote. Project Catalyst runs open rounds where anyone can pitch a funded project and holders decide what gets paid. The chain has avoided the long, repeated halts that some faster networks suffered, which supporters treat as the payoff for the review-heavy process, while skeptics point out that review does not automatically translate into adoption.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The code on this page derives a keypair. The public half is a Cardano address, normally beginning with addr1 on the main network and addr_test1 on a test network, and that string is what you paste into an explorer. CardanoScan and Cexplorer show the balance, the transaction history, the staking delegation attached to your key and, usefully, the individual unspent outputs your address controls rather than one rounded number. Two display quirks are worth knowing: amounts carry six decimal places because one unit of the coin equals one million lovelace, and some tools quote fees or balances in lovelace, which looks alarming until you notice the decimal point.</p>
+				<p>Wallet choice follows the same categories as elsewhere. Daedalus is a full node desktop wallet that downloads the chain before it will show you anything, Yoroi and Lace are lighter options that talk to someone else's infrastructure, hardware wallets keep keys on a device, and an exchange account means the exchange signs, not you. Cardano has its own traps. Every output must clear a minimum value, so dust transfers are simply rejected, and holding a native token locks a small deposit of the main coin inside that output. Legacy Byron era addresses from before 2020 still appear in old backups and many services will no longer accept them. Transfers need no memo or destination tag, so if a withdrawal form asks for one, stop and read that service's instructions rather than guessing. And the standard warning applies with full force here: the private key or recovery phrase controls the funds completely, and any website that asks for it is not one you should trust.</p>
+				<h3>Check Cardano Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://cardanoscan.io" target="_blank" rel="noopener noreferrer">https://cardanoscan.io</a> - addresses, pools and asset balances</li>
+					<li><a href="https://cexplorer.io" target="_blank" rel="noopener noreferrer">https://cexplorer.io</a> - address history and stake pool data</li>
+					<li><a href="https://adastat.net" target="_blank" rel="noopener noreferrer">https://adastat.net</a> - addresses, blocks and network charts</li>
+					<li><a href="https://pool.pm" target="_blank" rel="noopener noreferrer">https://pool.pm</a> - wallet totals and native asset views</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://www.cardano.org" target="_blank" rel="noopener noreferrer">Official website</a></li>
+					<li><a href="https://docs.cardano.org" target="_blank" rel="noopener noreferrer">Documentation</a></li>
+					<li><a href="https://cardanoscan.io" target="_blank" rel="noopener noreferrer">CardanoScan block explorer</a></li>
+					<li><a href="https://cips.cardano.org" target="_blank" rel="noopener noreferrer">Cardano Improvement Proposals</a></li>
+					<li><a href="https://projectcatalyst.io" target="_blank" rel="noopener noreferrer">Project Catalyst funding rounds</a></li>
+					<li><a href="https://www.intersect.com" target="_blank" rel="noopener noreferrer">Intersect, the member organization</a></li>
+					<li><a href="https://github.com/IntersectMBO/cardano-node" target="_blank" rel="noopener noreferrer">Source code for the node software</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

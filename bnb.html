@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="BNB - pu369.com" />
+    <title>BNB - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>BNB</h2>
+				<img src="/img/bnb.png" alt="BNB">
+					<pre class="coin-code"><code>from eth_account import Account
+
+account =Account.create()
+
+print(account.address)
+
+print(account.key.hex())</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>BNB began in 2017 as an exchange token rather than a blockchain. The trading platform Binance, founded by Changpeng Zhao, sold the first coins in an initial coin offering during the summer of 2017 to raise money and to give early users a reason to stay. At that point the coin was called Binance Coin and it existed only as a contract on Ethereum, using the same ERC-20 format as thousands of other tokens. Its job was narrow and easy to describe: pay trading fees in the coin and the exchange charges you less, and a portion of the coins would be retired over time. There was no chain of its own to search, and no address that belonged specifically to it.</p>
+				<p>The name stayed put while everything around it changed. In April 2019 the coin moved onto a blockchain the company had built, then called Binance Chain, which used its own token standard and its own address format, and in September 2020 a second chain that understood Ethereum smart contracts, Binance Smart Chain, began running alongside it. In late 2021 the project dropped the phrase Binance Coin and kept only the abbreviation BNB, and in early 2022 both chains were grouped under a single BNB Chain brand. That history explains an awkward fact a beginner runs into immediately: one ticker now labels two different things, a discount token issued by a company and the gas coin of public chains secured by validators.</p>
+				<h3>History</h3>
+				<p>The 2019 migration swapped every ERC-20 coin for an identical coin on the new chain, one for one. The chain added in 2020 did most of the growing afterward, because a developer could copy contracts written for Ethereum and deploy them with few changes. Running two chains connected by a bridge carried risk, and October 2022 showed it. An attacker exploited the bridge that linked the two networks, minted roughly two million additional BNB, and moved value out across several other chains. Validators were asked to stop producing blocks, the network went silent for hours while a patched release was agreed, and a vote froze most of the coins involved, with part of them later destroyed.</p>
+				<p>The two chain arrangement did not survive that era. From late 2023 the team ran a program called BNB Chain Fusion, which retired the older chain through a sequence of forks in the spring of 2024 and moved staking, governance and issuance into the smart contract chain, leaving the original address format as a historical artifact. What followed was largely a speed program. Upgrades named after scientists cut the block interval from three seconds to about one and a half in April 2025, then to roughly three quarters of a second in June 2025, then below half a second in early 2026. A further upgrade in August 2026 tightened bridge verification, validator key rotation and voting permissions, and rebuilt how finished blocks pass from builders to validators.</p>
+				<p>Today a change to the network is written up as a BNB Evolution Proposal, argued in public, and adopted only if the operators running the open-source client enable it. Consensus uses a staked authority design with a comparatively small elected validator set, so the practical center of gravity sits closer to an engineering team and its operators than to an open membership. Money and coordination still trace back to the exchange that created the coin, which remains its loudest advocate, and the protocol keeps retiring coins through a scheduled quarterly burn alongside an ongoing burn of a share of fees.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The Python fragment on this page produces a keypair. The public half is an address you can publish; the private half is what proves you may spend whatever that address holds. To check a balance you paste only the public address into a block explorer, never the key. For BNB Smart Chain the explorer most people use is BscScan, which lists the coin balance, any tokens held, every confirmed transfer and the fee paid on each one, and it will also resolve a transaction hash when you are waiting on a withdrawal. Because the ecosystem now contains several separate chains, an address page shows only what lives on the chain that particular explorer reads.</p>
+				<p>For holding it yourself, the categories are the same as anywhere else: a full node, which is an infrastructure project rather than a wallet; browser extension and mobile wallets that keep keys on your device; a hardware wallet that signs offline for longer term storage; and an exchange account, where the company holds the keys and you hold a promise. Address format is the part worth slowing down on. A current BNB Smart Chain address is a hexadecimal string beginning with 0x, the retired Beacon Chain used a different format beginning with bnb1, and the coin also exists in wrapped form on other networks. When you withdraw, the exchange asks which network to use, and a coin sent over the wrong network, or to an old Beacon Chain address, may not be recoverable by anyone. One rule outranks all the others: the private key or recovery phrase is the money itself, and no legitimate support agent, airdrop or website will ever need to see it.</p>
+				<h3>Check BNB Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://bscscan.com" target="_blank" rel="noopener noreferrer">https://bscscan.com</a> - the main address and token tracker</li>
+					<li><a href="https://bsctrace.com" target="_blank" rel="noopener noreferrer">https://bsctrace.com</a> - blocks and addresses by NodeReal</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://www.bnbchain.org" target="_blank" rel="noopener noreferrer">Official website</a></li>
+					<li><a href="https://www.bnbchain.org/en/bnb-smart-chain" target="_blank" rel="noopener noreferrer">BNB Smart Chain overview</a></li>
+					<li><a href="https://docs.bnbchain.org" target="_blank" rel="noopener noreferrer">Documentation</a></li>
+					<li><a href="https://docs.bnbchain.org/bnb-smart-chain/" target="_blank" rel="noopener noreferrer">BNB Smart Chain developer docs</a></li>
+					<li><a href="https://bscscan.com" target="_blank" rel="noopener noreferrer">Block explorer (BscScan)</a></li>
+					<li><a href="https://github.com/bnb-chain/bsc" target="_blank" rel="noopener noreferrer">Source code for the chain client</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

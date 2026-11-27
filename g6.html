@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Paper Wallet Generators: BitAddress, coinb.in and MEW - pu369.com</title>
+	<meta name="description" content="The tools people use to print a private key, and what each one lets you check for yourself: BitAddress and the SHA256 carried in its own filename, coinb.in and its signing tabs, reaching MyEtherWallet without typing a domain from memory, the generator that closed in 2025, and dice with no computer in the loop.">
+	<meta name="keywords" content="paper wallet generator, BitAddress, bitaddress.org, coinb.in, MyEtherWallet, MEW, bitcoinpaperwallet, offline wallet, BIP38, entropy, dice, SHA256, private key, WIF, gas, ERC-20">
+	<link href="/css/main.css" rel="stylesheet">
+	<script src="/js/nav.js"></script>
+</head>
+<body>
+	<div class="page-title">
+		<h1>Paper Wallet Generators</h1>
+		<p>What each tool lets you check.</p>
+	</div>
+
+	<div class="row">
+
+		<div class="cell">
+			<div class="coin-info">
+				<h3>1. What a generator is</h3>
+				<p>A paper wallet generator picks a number and prints its two faces: the private key in a form a wallet can import, and the address you hand to a sender. Nothing is registered, and the address becomes real the moment the number exists.</p>
+				<p>Safety is settled in three moments, none of them the printing: how the number was picked, whether the machine could tell anyone, and whether anything else kept a copy.</p>
+				<h3>2. Whose randomness</h3>
+				<p>Every generator answers one question first: where did the bits come from. A browser has one honest source, crypto.getRandomValues(). The snippet models the classic wrong answer, a page seeded from its own clock.</p>
+				<pre class="coin-code"><code>import random
+
+# A page that seeds itself from the clock has far less to hide than the
+# 256 bits of its output suggests. NOW stands in for the second it loaded.
+NOW = 1_780_000_000
+key = random.Random(NOW).getrandbits(256)
+print('a key is', key.bit_length(), 'bits, and looks like this')
+print(hex(key)[:40], '...')
+
+window = 200_000
+trials = 0
+for stamp in range(NOW - window, NOW + window):
+    trials += 1
+    if random.Random(stamp).getrandbits(256) == key:
+        break
+print('recovered after', trials, 'of', 2 * window, 'guesses')
+print('the guess that lands is second %d, which is %d off' % (stamp, stamp - NOW))
+
+GENESIS = 1_231_006_505
+for name, span in (('plus or minus four days', 2 * window),
+                   ('one year of seconds', 31_536_000),
+                   ('every second since block 0', NOW - GENESIS)):
+    print(name.ljust(26), 'is 2 ^', span.bit_length(), 'keys,',
+          round(span / 1e6, 1), 'million guesses')
+
+# output
+a key is 256 bits, and looks like this
+0xb992fb5e3aae146f899c5ff5a4e89da4beec47 ...
+recovered after 200001 of 400000 guesses
+the guess that lands is second 1780000000, which is 0 off
+plus or minus four days    is 2 ^ 19 keys, 0.4 million guesses
+one year of seconds        is 2 ^ 25 keys, 31.5 million guesses
+every second since block 0 is 2 ^ 30 keys, 549.0 million guesses</code></pre>
+				<p>The key came out 256 bits and the seed was one second, so the recovery cost two hundred thousand tries. Knowing roughly when a wallet was made shrinks the guesswork to a day, a year, or every second since block zero. Wallets have been drained over exactly this bug.</p>
+				<h3>3. BitAddress audits itself</h3>
+				<p>bitaddress.org is not a service. Its front page is 162 bytes of markup holding one instruction, a pointer to a file named this:</p>
+				<p><strong>bitaddress.org-v3.3.0-SHA256-dec17c07685e1870960903d8f58090475b25af946fe95a734f88408cef4aa194.html</strong></p>
+				<p>The long middle of that name is the SHA256 of the file behind it. The copy pulled while writing this page is 937,206 bytes and hashes to the value in its own filename; one altered byte at offset 2000 moves it to 8326682b7c0451ab25f9c88f315af308. You are comparing two strings, not trusting a website.</p>
+				<pre class="coin-code"><code>import hashlib
+
+# A stand in for the generator page, so this snippet runs anywhere. The
+# real file is one html page of 937206 bytes; its counts are in the text.
+page = (b'&lt;!doctype html&gt;\n'
+        b'&lt;script&gt;var seed = crypto.getRandomValues(new Uint8Array(32));\n'
+        b'function fallback() { return Math.random(); }\n'
+        b'&lt;/script&gt;\n')
+
+for call in ('crypto.getRandomValues', 'Math.random',
+             'XMLHttpRequest', 'fetch('):
+    print(page.count(call.encode()), 'x', call)
+
+clean = hashlib.sha256(page).hexdigest()
+twisted = hashlib.sha256(page.replace(b'32', b'16')).hexdigest()
+print('the page fingerprints to', clean[:32])
+print('one byte of it changed   ', twisted[:32])
+print(len(clean), 'digits of fingerprint,', len(clean) * 4, 'bits')
+
+# output
+1 x crypto.getRandomValues
+1 x Math.random
+0 x XMLHttpRequest
+0 x fetch(
+the page fingerprints to caf92defe7ec00741d645be7785a80bf
+one byte of it changed    8dada1552b4de67a9a271458985ef078
+64 digits of fingerprint, 256 bits</code></pre>
+				<p>In the real file: 30 uses of crypto.getRandomValues, 33 of window.crypto, zero of XMLHttpRequest and zero of fetch, so nothing in it talks to a server. Math.random appears ten times, but only after both good sources fail and the file sets its unsafePRNG flag, plus a primality test and a throwaway password.</p>
+				<p>SegWit, bech32, multisig, locktime, BIP32 and mnemonic do not occur in those bytes: it prints legacy addresses and compressed keys and offers BIP38. Of its seven tabs, Split breaks one key into a threshold of shares, and Brain turns a passphrase you invent into a key, the one method the wiki calls worse than useless. Every click and mousemove feeds its own seed pool, and ?testnet=1 runs a print and sweep cycle with money worth nothing.</p>
+				<h3>4. coinb.in, a wallet in a generator's clothes</h3>
+				<p>coinb.in calls itself an open source web based wallet under the MIT license, with a menu of New, SegWit, MultiSig, Time Locked and HD addresses next to Verify, Sign and Broadcast. Four of those have no code in BitAddress.</p>
+				<p>The menu is also the caution: the page that makes your key carries a broadcast button and a form that opens a wallet from an email address and a password.</p>
+				<h3>5. The Ethereum side</h3>
+				<p>For a printed Ethereum key the name people repeat is MyEtherWallet. Start from mewwallet.com, MEW's own app page, and follow the www.myetherwallet.com link it publishes instead of a search result: a domain mistyped by two letters lands on a page that wants the key you are about to print.</p>
+				<p>An Ethereum address is forty hex characters whose mixed case is itself the checksum, so a smeared line destroys information with no context to recover it from. Print large, print laser. Then the failure with no Bitcoin analogue.</p>
+				<pre class="coin-code"><code>gwei, eth = 10 ** 9, 10 ** 18
+
+# Prices drift, so read these as one afternoon's numbers and look up the
+# real ones. The shape of the answer below holds at any price.
+plain = 21_000 * 20 * gwei
+token = 65_000 * 20 * gwei
+print('a transfer of ether costs about', round(plain / eth, 6), 'ether')
+print('a transfer of a token costs about', round(token / eth, 6), 'ether')
+
+tokens = 5_000 * 10 ** 18
+for ether_on_sheet in (0, plain, token):
+    able = tokens if ether_on_sheet &gt;= token else 0
+    print('a sheet with', tokens // 10 ** 18, 'tokens and',
+          round(ether_on_sheet / eth, 6), 'ether moves',
+          able // 10 ** 18, 'tokens')
+
+# output
+a transfer of ether costs about 0.00042 ether
+a transfer of a token costs about 0.0013 ether
+a sheet with 5000 tokens and 0.0 ether moves 0 tokens
+a sheet with 5000 tokens and 0.00042 ether moves 0 tokens
+a sheet with 5000 tokens and 0.0013 ether moves 5000 tokens</code></pre>
+				<p>On a UTXO chain the fee comes out of the coins you are moving. On an account chain it is a separate balance, so an address that received only tokens cannot move them. Fund a gift for gas at the same moment you fund it for value.</p>
+				<h3>6. The one that closed</h3>
+				<p>bitcoinpaperwallet.com was the other name in this category. Its front page now reads: As of December 2025, BitcoinPaperWallet has been permanently discontinued, and for paper it points at bitaddress.org, the codebase it was built on.</p>
+				<p>Nothing was stolen, because nothing was held: the sheets still work and the coins were never on its server. What is gone is an official copy to compare against, which every mirror of a retired generator fills with code nobody can check.</p>
+				<h3>7. Dice, no computer</h3>
+				<p>The step that has to be random needs no machine at all: a die holds 2.585 bits a roll, and fifty rolls is three minutes with something from a board game.</p>
+				<pre class="coin-code"><code>import hashlib
+import math
+
+# Fifty rolls of a die you are holding, in the order they came up.
+rolls = [3, 6,  1, 4, 2, 5, 6, 1, 3, 3, 6, 2, 5, 4, 1, 6, 3, 2, 5, 1,
+         4, 6,  2, 3, 5, 1, 6, 4, 2, 3, 5, 6, 1, 4, 2, 6, 3, 5, 1, 4,
+         6, 2,  5, 3, 1, 6, 4, 2, 5, 3]
+print(len(rolls), 'rolls of a six sided die hold',
+      round(len(rolls) * math.log(6, 2), 1), 'bits of entropy')
+
+value = 0
+for roll in rolls:
+    value = value * 6 + roll - 1
+print('read as one number:', value.bit_length(), 'bits')
+
+entropy = (value % 2 ** 128).to_bytes(16, 'big')
+lost = round(len(rolls) * math.log(6, 2) - 128, 1)
+print('squeezing that into 128 bits costs', lost, 'of them')
+print('the 16 bytes left over:', entropy.hex())
+
+checksum = hashlib.sha256(entropy).digest()[0] &gt;&gt; 4
+bits = ''.join(format(b, '08b') for b in entropy) + format(checksum, '04b')
+print([int(bits[i:i + 11], 2) for i in range(0, len(bits), 11)])
+print('twelve numbers, each one line of the 2048 word list')
+
+# output
+50 rolls of a six sided die hold 129.2 bits of entropy
+read as one number: 129 bits
+squeezing that into 128 bits costs 1.2 of them
+the 16 bytes left over: 20b309b8350b5ba1e083526d7711c996
+[261, 1218, 880, 848, 1453, 1671, 1040, 850, 875, 1476, 915, 365]
+twelve numbers, each one line of the 2048 word list</code></pre>
+				<p>That is a base six number trimmed to the 128 bits a standard phrase holds, plus four checksum bits that make it twelve words. Roll and write the numbers down first, convert what is already on paper, then convert a second time and compare. A conversion bug produces an empty wallet, which is a bad afternoon and not a loss; a generator bug produces a wallet someone else holds. And a badly molded or loaded die gives less than 2.585 bits.</p>
+				<h3>8. Before you print</h3>
+				<p>Use a machine with no network route and no cloud sync holding your documents, and treat the printer as part of the machine: laser printers keep job images, smart inkjets carry a radio, and a phone printing from a photo puts your key in an album that syncs.</p>
+				<p>Fund it small and sweep it once with the software you intend to use later, because a sheet that cannot be swept is not a wallet. Write four things on it: the date, the tool and version, the address type, what is on it. Do not photograph it.</p>
+				<h3>9. What paper is still for</h3>
+				<p>The Bitcoin wiki is blunter: a paper wallet, it says, is an obsolete and unsafe method of storing bitcoin popular between 2011 and 2016, and what it recommends instead is twelve or twenty four random words generated by a wallet.</p>
+				<p>Paper keeps three narrow jobs: an address printed with no key beside it is a donation slip that can never spend anything; a sheet is a contingency with no firmware and no remote update path; and for a small amount the honest comparison is paper against an exchange. What paper will never be is a backup, because copies of a private key are keys.</p>
+				<h3>Reference</h3>
+				<ul class="coin-sites">
+					<li><a href="https://www.bitaddress.org/" target="_blank" rel="noopener noreferrer">the single file generator</a></li>
+					<li><a href="https://www.coinb.in/" target="_blank" rel="noopener noreferrer">generator, signer, broadcaster</a></li>
+					<li><a href="https://bitcoinpaperwallet.com/" target="_blank" rel="noopener noreferrer">the closure notice</a></li>
+					<li><a href="https://www.mewwallet.com/" target="_blank" rel="noopener noreferrer">MEW's app page</a></li>
+					<li><a href="https://www.myetherwallet.com/" target="_blank" rel="noopener noreferrer">the domain MEW links</a></li>
+					<li><a href="https://en.bitcoin.it/wiki/Paper_wallet" target="_blank" rel="noopener noreferrer">the wiki on paper wallets</a></li>
+					<li><a href="https://en.bitcoin.it/wiki/Brainwallet" target="_blank" rel="noopener noreferrer">when a human picks the number</a></li>
+					<li><a href="/g5.html" rel="noopener">the phrase, key tree and WIF line</a></li>
+					<li><a href="/g3.html" rel="noopener">the curve under the number</a></li>
+					<li><a href="/g4.html" rel="noopener">what an address holds</a></li>
+					<li><a href="/bitcoin.html" rel="noopener">the wallet code</a></li>
+				</ul>
+			</div>
+		</div>
+
+	</div>
+	<script src="/js/coin-chrome.js" data-header="off"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Tron - pu369.com" />
+    <title>Tron - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Tron</h2>
+				<img src="/img/tron.png" alt="Tron">
+					<pre class="coin-code"><code>from libit import trx
+
+wallet = trx()
+print(wallet['address'])  #  T 
+print(wallet['private_key'])</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Tron was started in 2017 by Justin Sun, an entrepreneur who had previously acted as a Ripple adviser in China. The Tron Foundation was registered in Singapore that year, and a whitepaper published in the summer of 2017 set out a broad pitch: rebuild the internet so that content producers and consumers deal with each other directly, with data and services traded on a chain rather than rented through platforms. The TRX token was first issued as a contract on Ethereum during a 2017 sale, a practical decision after token sales were banned in China that September.</p>
+				<p>The concrete engineering goal was throughput and cheap smart contracts, and Tron pursued it with delegated proof of stake rather than a large open validator set. Holders stake TRX and vote for a fixed council of Super Representatives, 27 of them, that produce one block every three seconds and share the block reward, with a further tier of partner representatives behind them. The other real difference from Ethereum is how fees work. Instead of paying gas for every operation, an account is granted two resources: bandwidth, which covers the size of a transaction, and energy, which covers the computation a contract runs. You earn those resources by holding staked TRX, which is why an ordinary transfer on Tron is cheap and roughly predictable.</p>
+				<h3>History</h3>
+				<p>The network's own timeline is marked by named releases. A public testnet, a block explorer and a web wallet arrived on March 31, 2018. The mainnet followed on May 31, 2018 as Odyssey 2.0, which switched on delegated proof of stake, and in June 2018 TRX moved off Ethereum onto the independent chain. The foundation completed its purchase of the file sharing company BitTorrent in July 2018 and sold the BTT token on Tron in early 2019. Protocol version 4.0 shipped in July 2020 and added a privacy layer built on zero knowledge proofs, while the Tron Virtual Machine, which runs contracts written in Solidity, was expanded in the releases around it.</p>
+				<p>Later upgrades keep the same pattern and are adopted by a vote of the Super Representatives. Release 4.7.3, known as Chilon, arrived in October 2023 with faster node startup and more developer interfaces. Version 4.8.0, called Kant, followed in 2025 and added virtual machine instructions that match Ethereum's Cancun upgrade, along with stricter consensus level checks on transaction size and expiry. Version 4.8.1, Democritus, became mandatory in early 2026 and added support for newer hardware architectures and a change to contract destruction behavior that again mirrors Ethereum. The consistent theme is alignment with the Ethereum toolchain so that contracts and wallets built for EVM chains port across with few edits.</p>
+				<p>Governance changed shape late in 2021, when Sun stepped down as head of the Tron Foundation and the organization was reconstituted as TRON DAO. Elected Super Representatives now decide block production rewards, protocol parameters and treasury spending, and the foundation that once held the project's cash was dissolved at one point and later re established in Singapore. The other defining event was legal. In March 2023 the SEC charged Sun and two Tron related entities with offering unregistered securities and with arranging wash trading of TRX, and it separately named celebrity promoters. The litigation ran for three years and ended in March 2026, when Rainberry, the company that owns BitTorrent, agreed to pay a civil penalty and the claims against Sun and the foundations were dismissed.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The snippet on this page derives a Tron key pair and prints an address that begins with the letter T next to a private key. The address is the part you can share. Paste it into a Tron block explorer, where Tronscan is the main one and several independent explorers also exist, and the page shows your TRX balance, any token balances held as TRC20 contracts, the bandwidth and energy your account owns, and the full transaction list. Two states look different but confuse newcomers: an address that never received anything, and an address that received something and therefore had to be created on chain. Creating that record costs the sender a one time activation fee, so a first deposit to a fresh address is not free for whoever sends it. Tron addresses do not use a destination tag or a memo, and the address alone identifies the account.</p>
+				<p>Wallet categories run from a full node built from the java tron reference code, for people who want to verify everything themselves, through mobile and browser extension wallets, where TronLink is the most common choice, to hardware wallets for cold storage, to exchange custody. Three mistakes account for most losses here. The first is network selection, because USDT and other stablecoins exist on Tron as TRC20 tokens and on many other chains at the same time; choosing the wrong network on a withdrawal screen can strand funds with the intermediary. The second is resources: a token transfer can fail or cost more than expected when the account holds no staked TRX and therefore no bandwidth or energy, so keep a small TRX balance even in a wallet that only holds tokens. The third applies to every chain on this site. Your private key or seed phrase is the money, and it must never be pasted into a website, an app, or a customer service conversation.</p>
+				<h3>Check Tron Online</h3>
+				<p>Enter your address here:</p>
+				<ul class="coin-sites">
+					<li><a href="https://tronscan.org" target="_blank" rel="noopener noreferrer">https://tronscan.org</a> - TRX and TRC20 address balances</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://tron.network" target="_blank" rel="noopener noreferrer">Official website</a></li>
+					<li><a href="https://developers.tron.network" target="_blank" rel="noopener noreferrer">Developer documentation</a></li>
+					<li><a href="https://tronscan.org" target="_blank" rel="noopener noreferrer">Tronscan block explorer</a></li>
+					<li><a href="https://www.tronlink.org" target="_blank" rel="noopener noreferrer">TronLink wallet</a></li>
+					<li><a href="https://github.com/tronprotocol/java-tron" target="_blank" rel="noopener noreferrer">java tron reference node source code</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Elliptic Curve Cryptography: secp256k1 in Python - pu369.com</title>
+	<meta name="description" content="How secp256k1 works in plain Python: the curve equation, point addition, private key to public key, and why reversing it costs 2^128 steps.">
+	<meta name="keywords" content="elliptic curve cryptography, secp256k1, discrete log, point addition, private key, public key, Python">
+	<link href="/css/main.css" rel="stylesheet">
+	<script src="/js/nav.js"></script>
+</head>
+<body>
+	<div class="page-title">
+		<h1>Elliptic Curve Cryptography</h1>
+		<p>secp256k1 in 20 lines of Python, and why one direction stays open.</p>
+	</div>
+
+	<div class="row">
+
+		<div class="cell">
+			<div class="coin-info">
+				<h3>1. The curve</h3>
+				<p>Not a shape you draw. Pick a prime, then keep every pair (x, y) that passes one test.</p>
+				<p>G is the generator, a fixed starting point. n is how many times you can add G before the walk lands back at the start.</p>
+				<pre class="coin-code"><code>p = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F
+n = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+G = (0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798,
+     0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8)
+
+# the curve is  y^2 = x^3 + 7  (mod p)
+print((G[1] ** 2 - G[0] ** 3 - 7) % p == 0)
+print(p.bit_length(), n.bit_length())
+
+# output
+True
+256 256</code></pre>
+				<h3>2. Adding two points</h3>
+				<p>A line through two points cuts the curve a third time. Flip that third point and you have the sum. Doubling uses the tangent instead. Because everything is modulo p, the picture becomes plain arithmetic.</p>
+				<pre class="coin-code"><code>p = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F
+n = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+G = (0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798,
+     0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8)
+
+def add(P, Q):
+    if P is None: return Q                        # the point at infinity
+    if Q is None: return P
+    if P[0] == Q[0] and (P[1] + Q[1]) % p == 0: return None    # P + (-P)
+    if P == Q:
+        s = 3 * P[0] * P[0] * pow(2 * P[1], -1, p) % p         # tangent slope
+    else:
+        s = (Q[1] - P[1]) * pow(Q[0] - P[0], -1, p) % p        # secant slope
+    x = (s * s - P[0] - Q[0]) % p
+    return (x, (s * (P[0] - x) - P[1]) % p)
+
+def mul(k, P):
+    R = None
+    while k:
+        if k &amp; 1: R = add(R, P)                   # double and add
+        P, k = add(P, P), k &gt;&gt; 1
+    return R
+
+def compressed(P):
+    head = "02" if P[1] % 2 == 0 else "03"        # which of the two y values
+    return head + "%064x" % P[0]
+
+print(mul(n, G) is None)
+print(add(G, G) == mul(2, G))
+
+# output
+True
+True</code></pre>
+				<h3>3. Private key in, public key out</h3>
+				<p>A private key is any whole number below n. The public key is that many additions of G. Nothing else is kept.</p>
+				<pre class="coin-code"><code># p, n, G, add(), mul() and compressed() from step 2
+
+priv = 0x8f8a276c19f4149b6e7afda7a9a8f5c5e2d0b0a1e6f3b2c1d0e9f8a7b6c5d4e3
+assert 0 &lt; priv &lt; n
+pub = mul(priv, G)
+
+print(priv.bit_length(), pub[0].bit_length())
+print(compressed(pub))
+print(compressed(mul(3, G)))
+
+# output
+256 256
+02e809f9bc794c749fe8bb8361ae49a1f1942ce01d44af96129b8cc316efcae73f
+02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9</code></pre>
+				<h3>4. A curve small enough to break</h3>
+				<p>Cut the field down to 17 and the whole group fits in a list. The reverse direction becomes a loop too.</p>
+				<pre class="coin-code"><code># add() and mul() from step 2, run on a toy field
+
+p = 17
+
+points = [(x, y) for x in range(p) for y in range(p)
+          if (y * y - x ** 3 - 7) % p == 0]
+print(len(points) + 1, "points in the group, infinity included")
+
+P = (15, 4)                    # a generator: adding it walks every point
+secret = 11
+public = mul(secret, P)
+guess = next(k for k in range(1, 19) if mul(k, P) == public)
+print(public, "-&gt; solved with", guess, "tries")
+
+# output
+18 points in the group, infinity included
+(10, 15) -&gt; solved with 11 tries</code></pre>
+				<h3>5. Why you cannot go backwards</h3>
+				<p>Going forward costs about 512 additions. Going back has no division: handed k*G and G, you can only try the multiples of G until one matches.</p>
+				<p>The try count is the group size, and secp256k1 has roughly 2^256 points. The best published shortcut, Pollard's rho, still needs the square root of that.</p>
+				<p>The loop underneath prints seven neighbouring multiples of G. Nothing about one carries into the next, so no feature of a public key can be mined for the count that produced it.</p>
+				<pre class="coin-code"><code># p, n, G, add(), mul() and compressed() from step 2
+
+best_known = 2 ** 128
+years = best_known / 1e9 / 60 / 60 / 24 / 365
+print(best_known)
+print(int(years), "years at one billion additions per second")
+
+for k in range(1, 8):
+    print(k, compressed(mul(k, G))[:24])
+
+# output
+340282366920938463463374607431768211456
+10790283070806014558208 years at one billion additions per second
+1 0279be667ef9dcbbac55a062
+2 02c6047f9441ed7d6d304540
+3 02f9308a019258c31049344f
+4 02e493dbf1c10d80f3581e49
+5 022f8bde4d1a07209355b4a7
+6 03fff97bd5755eeea420453a
+7 025cbdf0646e5db4eaa398f3</code></pre>
+				<h3>Two caveats</h3>
+				<p>n is prime, so there is no smaller subgroup for an attack to settle into.</p>
+				<p>That is the whole defense, and it is only about the math. A hand-written add() is not safe to run: it is not constant time, and it accepts points that never passed the curve test. Real code calls a vetted library.</p>
+				<p>Signing uses the same multiplication with a fresh random number each time. Reuse that number and two signatures give up the private key, which is why RFC 6979 derives it from the key and the message instead.</p>
+				<h3>Reference</h3>
+				<ul class="coin-sites">
+					<li><a href="https://en.bitcoin.it/wiki/Secp256k1" target="_blank" rel="noopener noreferrer">the constants, written out</a></li>
+					<li><a href="https://andrea.corbellini.blog/2015-05-17/elliptic-curve-cryptography-a-gentle-introduction/" target="_blank" rel="noopener noreferrer">the same addition, drawn</a></li>
+					<li><a href="https://www.hyperelliptic.org/EFD/g1p/auto-shortw.html" target="_blank" rel="noopener noreferrer">addition formulas for every curve shape</a></li>
+					<li><a href="https://github.com/bitcoin-core/secp256k1" target="_blank" rel="noopener noreferrer">the library nodes actually run</a></li>
+					<li><a href="https://datatracker.ietf.org/doc/html/rfc6979" target="_blank" rel="noopener noreferrer">deterministic k for signatures</a></li>
+					<li><a href="/bitcoin.html">the wallet code this math sits under</a></li>
+				</ul>
+			</div>
+		</div>
+
+	</div>
+	<script src="/js/coin-chrome.js" data-header="off"></script>
+</body>
+</html>

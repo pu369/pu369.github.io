@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Constant Product AMMs: Price Impact, Fees and Impermanent Loss - pu369.com</title>
+	<meta name="description" content="How a x times y k liquidity pool sets a price: the difference between the fee and the price impact, why depth and routing change what a trade costs, what amountOutMin and a deadline protect, and how a liquidity share is worth less than holding after any move.">
+	<meta name="keywords" content="automated market maker, AMM, constant product, x*y=k, liquidity pool, Uniswap, price impact, slippage, amountOutMin, impermanent loss, liquidity provider, LP shares, fee tier, router, arbitrage, reserve">
+	<link href="/css/main.css" rel="stylesheet">
+	<script src="/js/nav.js"></script>
+</head>
+<body>
+	<div class="page-title">
+		<h1>Constant Product AMMs</h1>
+		<p>What a pool charges, what the curve costs, and what a share is worth.</p>
+	</div>
+
+	<div class="row">
+
+		<div class="cell">
+			<div class="coin-info">
+				<h3>1. A pool is one equation</h3>
+				<p>A Uniswap V2 style pool is two token balances and a rule: their product may not fall. There is no order book and nobody quotes you a price. The price is simply whatever the ratio happens to be, so every trade moves it by construction.</p>
+				<p>The third number is the cut, usually thirty basis points, taken from the input before the swap and paid to whoever supplied the balances. That is the entire design.</p>
+				<h3>2. Price impact is not a fee</h3>
+				<pre class="coin-code"><code>UNIT = 10 ** 18
+X = 2_000_000 * UNIT      # the USDC side of an invented pool
+Y = 1_000 * UNIT          # the ETH side, so the pool quotes 2000 USDC per ETH
+
+
+def quote(x, y, dx, fee=30):
+    """Exact amount in, amount out after the pool's cut: Uniswap V2."""
+    dx_fee = dx * (10_000 - fee)
+    return y * dx_fee // (x * 10_000 + dx_fee)
+
+
+SPOT = X // Y
+print('spot price before any trade:', SPOT, 'USDC per ETH')
+for dollars in (1_000, 10_000, 100_000, 1_000_000):
+    dy = quote(X, Y, dollars * UNIT)
+    paid = dollars * UNIT * UNIT // dy / UNIT
+    print(('buy %8d USDC' % dollars).ljust(18),
+          ('%.4f ETH' % (dy / UNIT)).rjust(11),
+          ('at %.1f' % paid).rjust(10),
+          ('%+.2f%%' % ((paid / SPOT - 1) * 100)).rjust(10))
+
+print()
+print('the same buys in a pool charging 10 basis points instead of 30:')
+for dollars in (10_000, 100_000):
+    dy = quote(X, Y, dollars * UNIT, fee=10)
+    paid = dollars * UNIT * UNIT // dy / UNIT
+    print(('buy %8d USDC' % dollars).ljust(18),
+          ('%.4f ETH' % (dy / UNIT)).rjust(11),
+          ('at %.1f' % paid).rjust(10),
+          ('%+.2f%%' % ((paid / SPOT - 1) * 100)).rjust(10))
+
+# output
+spot price before any trade: 2000 USDC per ETH
+buy     1000 USDC   0.4983 ETH  at 2007.0     +0.35%
+buy    10000 USDC   4.9603 ETH  at 2016.0     +0.80%
+buy   100000 USDC  47.4830 ETH  at 2106.0     +5.30%
+buy  1000000 USDC  332.6660 ETH  at 3006.0    +50.30%
+
+the same buys in a pool charging 10 basis points instead of 30:
+buy    10000 USDC   4.9702 ETH  at 2012.0     +0.60%
+buy   100000 USDC  47.5737 ETH  at 2102.0     +5.10%</code></pre>
+				<p>A pool cannot charge more than its fee and still cost 5.3 percent on a six figure buy, because that number is not a charge. It is the curve: you are buying the last ETH at a price the trade itself created. Read a quote as two separate figures and most of the confusion disappears. The fee is 0.3 percent and the impact is five.</p>
+				<h3>3. Depth, routing, and what you sign</h3>
+				<pre class="coin-code"><code>TRADE = 100_000 * UNIT
+
+print('one fixed buy of 100000 USDC against pools of different depth:')
+for usdc in (200_000, 2_000_000, 20_000_000, 200_000_000):
+    x = usdc * UNIT
+    dy = quote(x, x // SPOT, TRADE)
+    paid = TRADE * UNIT // dy / UNIT
+    print(('USDC side %9d' % usdc).ljust(19),
+          ('%.4f ETH' % (dy / UNIT)).rjust(12),
+          ('at %.1f' % paid).rjust(10),
+          ('%+.2f%%' % ((paid / SPOT - 1) * 100)).rjust(10))
+
+print()
+print('a router splits the order instead of pushing it through one pool:')
+pair = (10_000_000 * UNIT, 5_000 * UNIT)
+whole = quote(*pair, TRADE)
+half = TRADE // 2
+split = quote(*pair, half) + quote(*pair, half)
+print('all through one pool   %.4f ETH' % (whole / UNIT))
+print('split across two pools %.4f ETH' % (split / UNIT))
+print('same trade, same pools, %+.4f ETH for routing' % ((split - whole) / UNIT))
+
+print()
+print('what you actually sign is a floor and a clock:')
+dy = quote(X, Y, TRADE)
+for slip in (0.1, 1, 5):
+    floor = int(dy * (100 - slip) / 100) / UNIT
+    print(('a %3.1f%% tolerance' % slip).ljust(19),
+          'accepts any fill at or above %.4f ETH' % floor)
+print('past the deadline the transaction is unminable, so a swap signed an')
+print('hour ago cannot sit in the mempool waiting for your floor to be hit.')
+
+# output
+one fixed buy of 100000 USDC against pools of different depth:
+USDC side    200000  33.2666 ETH  at 3006.0    +50.30%
+USDC side   2000000  47.4830 ETH  at 2106.0     +5.30%
+USDC side  20000000  49.6027 ETH  at 2016.0     +0.80%
+USDC side 200000000  49.8252 ETH  at 2007.0     +0.35%
+
+a router splits the order instead of pushing it through one pool:
+all through one pool   49.3579 ETH
+split across two pools 49.6027 ETH
+same trade, same pools, +0.2448 ETH for routing
+
+what you actually sign is a floor and a clock:
+a 0.1% tolerance    accepts any fill at or above 47.4355 ETH
+a 1.0% tolerance    accepts any fill at or above 47.0081 ETH
+a 5.0% tolerance    accepts any fill at or above 45.1088 ETH
+past the deadline the transaction is unminable, so a swap signed an
+hour ago cannot sit in the mempool waiting for your floor to be hit.</code></pre>
+				<p>Four hundred times the depth costs a tenth of one percent for the same order, which is what a router is shopping for. Splitting one trade across two pools of the same pair is the cheapest version of that trick and needs nobody's permission. What you sign is not a price but a floor, so a slippage tolerance wide enough to survive a busy mempool is also wide enough to be filled badly.</p>
+				<h3>4. Liquidity, and the loss that is not a fee</h3>
+				<p>Providing liquidity means depositing both sides in the current ratio and keeping a receipt called a share. The arithmetic of what that receipt is worth is short enough to run in full.</p>
+				<pre class="coin-code"><code>from math import isqrt
+
+SUPPLY = 10_000 * UNIT
+position = SUPPLY // 100          # one percent of the pool, both sides
+
+print('a 1 percent position costs', X // 100 // UNIT, 'USDC and',
+      Y // 100 // UNIT, 'ETH for', position // UNIT, 'shares')
+
+
+def reprice(price):
+    """Arbitrage walks the pool along the curve to a new quoted price."""
+    y2 = isqrt(X * Y // price)
+    return y2 * price, y2
+
+
+start = X // Y
+print()
+print('withdraw later at a different price, and compare with holding:')
+print('price'.rjust(7), 'LP out'.rjust(11), 'held'.rjust(11), 'gap'.rjust(9))
+for price in (start, 4000, 1000, 500, 200):
+    x2, y2 = reprice(price)
+    lp = (x2 * position // SUPPLY + y2 * position // SUPPLY * price) / UNIT
+    hold = (X // 100 // UNIT) + (Y // 100 // UNIT) * price
+    print(('%d' % price).rjust(7), ('%.0f' % lp).rjust(11),
+          ('%.0f' % hold).rjust(11),
+          ('%+.2f%%' % ((lp / hold - 1) * 100)).rjust(9))
+
+print()
+print('the 4000 and 1000 rows are the same distance from spot in opposite')
+print('directions and cost the same, which is the shape of the curve.')
+
+# output
+a 1 percent position costs 20000 USDC and 10 ETH for 100 shares
+
+withdraw later at a different price, and compare with holding:
+  price      LP out        held       gap
+   2000       40000       40000    +0.00%
+   4000       56569       60000    -5.72%
+   1000       28284       30000    -5.72%
+    500       20000       25000   -20.00%
+    200       12649       22000   -42.50%
+
+the 4000 and 1000 rows are the same distance from spot in opposite
+directions and cost the same, which is the shape of the curve.</code></pre>
+				<p>When the price moves, the pool has sold what rose and bought what fell, and it does that in both directions, so the position is worth less than holding after any move at all. That gap is what people call impermanent loss, and trading fees are the only thing that pays for it. That is the honest reason to hold the position and the honest risk in it.</p>
+				<h3>5. What the curve does not know</h3>
+				<p>Nothing in the formula sees the outside world. A pool's price is set by whoever trades into it, so one large trade can move an on-chain quote far enough to serve as the reference price for something else. Most attacks on this design are not a broken contract but a correct price read at the wrong moment.</p>
+				<p>And the quote you were shown is a prediction, not an offer. It describes a fill against reserves that anyone else may edit before your transaction lands, which is why the deadline field exists and why a swap that waits is a swap that changes.</p>
+				<h3>Reference</h3>
+				<ul class="coin-sites">
+					<li><a href="https://dune.com/" target="_blank" rel="noopener noreferrer">on-chain tables, to run this against real reserves</a></li>
+					<li><a href="https://rekt.news/" target="_blank" rel="noopener noreferrer">incident writeups built on exactly this price rule</a></li>
+					<li><a href="/g10.html" rel="noopener">the calldata a swap sends</a></li>
+					<li><a href="/ethereum.html" rel="noopener">the chain these pools live on</a></li>
+					<li><a href="/g4.html" rel="noopener">reading a filled swap on an explorer</a></li>
+					<li><a href="/g2.html" rel="noopener">listed prices, to compare the curve against</a></li>
+				</ul>
+			</div>
+		</div>
+
+	</div>
+	<script src="/js/coin-chrome.js" data-header="off"></script>
+</body>
+</html>

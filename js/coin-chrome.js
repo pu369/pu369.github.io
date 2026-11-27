@@ -1,0 +1,201 @@
+(function coinChrome() {
+	'use strict';
+
+	// Pages that already render their own bar via nav.js opt out with data-header="off".
+	var headerOff = document.currentScript && document.currentScript.dataset.header === 'off';
+
+	var style = document.createElement('style');
+	style.textContent = [
+		'.coin-header{',
+		'  position:sticky;',
+		'  top:0.5rem;',
+		'  z-index:999;',
+		'  width:100%;',
+		'  display:flex;',
+		'  align-items:center;',
+		'  justify-content:space-between;',
+		'  gap:1rem;',
+		'  padding:0.5rem 1.25rem;',
+		'  background:rgba(255,255,255,0.82);',
+		'  backdrop-filter:blur(12px) saturate(140%);',
+		'  -webkit-backdrop-filter:blur(12px) saturate(140%);',
+		'  border:1px solid rgba(226,232,240,0.9);',
+		'  border-radius:999px;',
+		'  box-shadow:0 2px 8px rgba(0,0,0,0.06),0 8px 24px rgba(15,23,42,0.06);',
+		'}',
+		'.coin-header a.coin-home{',
+		'  display:inline-flex;',
+		'  align-items:center;',
+		'  gap:0.45rem;',
+		'  padding:0.5rem 0;',
+		'  background:none;',
+		'  color:#000;',
+		'  font-size:0.9rem;',
+		'  font-weight:600;',
+		'  text-decoration:none;',
+		'  box-shadow:none;',
+		'  transition:opacity 0.15s ease;',
+		'}',
+		'.coin-header a.coin-home:hover{',
+		'  background:none;',
+		'  box-shadow:none;',
+		'  text-decoration:underline;',
+		'}',
+		'.coin-header a.coin-home .coin-arrow{',
+		'  transition:transform 0.15s ease;',
+		'}',
+		'.coin-header a.coin-home:hover .coin-arrow{',
+		'  transform:translateX(-3px);',
+		'}',
+		'.coin-brand{',
+		'  display:inline-flex;',
+		'  align-items:center;',
+		'  gap:0.5rem;',
+		'  color:#64748b;',
+		'  font-size:0.85rem;',
+		'  font-weight:600;',
+		'  letter-spacing:0.02em;',
+		'  white-space:nowrap;',
+		'}',
+		'.coin-brand::before{',
+		'  content:"";',
+		'  width:0.5rem;',
+		'  height:0.5rem;',
+		'  border-radius:50%;',
+		'  background:linear-gradient(135deg,#3b82f6 0%,#8b5cf6 100%);',
+		'}',
+		'.coin-footer{',
+		'  width:100%;',
+		'  margin-top:2rem;',
+		'  padding:1.25rem 1rem;',
+		'  text-align:center;',
+		'  font-size:0.875rem;',
+		'  color:#666;',
+		'  border-top:1px solid #e5e5e5;',
+		'}',
+		'.coin-footer a{',
+		'  color:#333;',
+		'  text-decoration:none;',
+		'}',
+		'.coin-footer a:hover{',
+		'  text-decoration:underline;',
+		'}',
+		'.coin-footer .coin-foot-sep{',
+		'  color:#bbb;',
+		'}',
+		// .cell centres everything on the page, so the prose blocks have to opt back in to
+		// a readable left-aligned measure of their own.
+		'.coin-info{',
+		'  max-width:70ch;',
+		'  margin:1.75rem auto 0;',
+		'  text-align:left;',
+		'  color:#334155;',
+		'  font-size:1rem;',
+		'  line-height:1.75;',
+		'}',
+		'.coin-info h3{',
+		'  margin:1.75rem 0 0.6rem;',
+		'  font-size:1.15rem;',
+		'  font-weight:600;',
+		'  color:#0f172a;',
+		'  text-align:left;',
+		'}',
+		'.coin-info h3:first-of-type{',
+		'  margin-top:0;',
+		'}',
+		'.coin-info p{',
+		'  margin:0 0 0.9rem;',
+		'  text-align:left;',
+		'}',
+		'.coin-info ul.coin-sites{',
+		'  margin:0;',
+		'  padding-left:1.2rem;',
+		'  list-style:disc;',
+		'}',
+		'.coin-info ul.coin-sites li{',
+		'  margin:0.3rem 0;',
+		'  overflow-wrap:break-word;',
+		'}',
+		'.coin-info a{',
+		'  color:#2563eb;',
+		'  text-decoration:none;',
+		'}',
+		'.coin-info a:hover{',
+		'  text-decoration:underline;',
+		'}',
+		'.coin-code{',
+		'  margin-top:1.5rem;',
+		'  padding:1rem;',
+		'  background:#0f172a;',
+		'  color:#e2e8f0;',
+		'  border-radius:0.75rem;',
+		'  text-align:left;',
+		'  overflow-x:auto;',
+		'  white-space:pre;',
+		'  font-family:ui-monospace,Consolas,Menlo,monospace;',
+		'  font-size:0.85rem;',
+		'  line-height:1.5;',
+		'}',
+		'.coin-code code{',
+		'  background:none;',
+		'  color:inherit;',
+		'  white-space:inherit;',
+		'}',
+		'@media (max-width:480px){',
+		'  .coin-brand{display:none;}',
+		'}'
+	].join('\n');
+	document.head.appendChild(style);
+
+	function buildHeader() {
+		var header = document.createElement('div');
+		header.className = 'coin-header';
+
+		var home = document.createElement('a');
+		home.className = 'coin-home';
+		home.href = '/';
+		var arrow = document.createElement('span');
+		arrow.className = 'coin-arrow';
+		arrow.textContent = '←';
+		home.appendChild(arrow);
+		home.appendChild(document.createTextNode('Home'));
+		header.appendChild(home);
+
+		var brand = document.createElement('span');
+		brand.className = 'coin-brand';
+		brand.textContent = 'pu369.com';
+		header.appendChild(brand);
+
+		document.body.insertBefore(header, document.body.firstChild);
+	}
+
+	function build() {
+		if (!headerOff) {
+			buildHeader();
+		}
+
+		var footer = document.createElement('div');
+		footer.className = 'coin-footer';
+
+		[['About Us', '/AboutUs.html'], ['Join Us', '/JoinUs.html']].forEach(function (item, i) {
+			if (i > 0) {
+				var sep = document.createElement('span');
+				sep.className = 'coin-foot-sep';
+				sep.textContent = ' | ';
+				footer.appendChild(sep);
+			}
+			var a = document.createElement('a');
+			a.href = item[1];
+			a.textContent = item[0];
+			footer.appendChild(a);
+		});
+
+		document.body.appendChild(footer);
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', build);
+	} else {
+		build();
+	}
+})();

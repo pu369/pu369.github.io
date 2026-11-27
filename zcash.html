@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Zcash - pu369.com" />
+    <title>Zcash - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Zcash</h2>
+				<img src="/img/zcash.png" alt="Zcash">
+					<pre class="coin-code"><code>from libit import zcash
+
+wallet = zcash()
+print("addresses (t1...):", wallet.addresses.legacy)
+print("private_key:", wallet.private_key)  </code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Zcash began as two academic papers rather than a company pitch. The Zerocoin paper, published in 2014 by researchers including Ian Miers, Christina Garman and Matthew Green, described how to break the link between a sender and a receiver on Bitcoin: deposit a coin into a pool, receive a commitment, and later withdraw a different coin, with a proof that the withdrawn unit was valid without naming which deposit it came from. That design worked but was heavy, because the proofs and the pool grew with use. The Zerocash paper that followed replaced those parts with zk-SNARKs, short proofs a verifier can check in milliseconds, which made amounts, senders and receivers hideable at practical cost. Zcash is what happened when a team built that idea as its own chain.</p>
+				<p>Zooko Wilcox, a cryptographer and security developer known for earlier work on Tahoe-LAFS and Tor, turned the protocol into a product. He organized the Zerocoin Electric Coin Company around 2015, and in April 2016 a public ceremony had six participants generate the parameters for the proving system, each destroying a share of the secret randomness so that no single party could later counterfeit shielded coins. The network launched its own blockchain on October 28, 2016 with a code base derived from Bitcoin and Equihash as its proof of work. The compromise at the center of the design still makes this chain unusual: transparent addresses behave exactly like Bitcoin and can be indexed by anyone, while shielded addresses hide the sender, the receiver and the amount, so privacy is a choice rather than a mandate.</p>
+				<h3>History</h3>
+				<p>The original shielded technology, called Sprout, proved expensive because its proofs took seconds to build and a lot of memory. Sapling replaced it on October 29, 2018 at block height 419,200 with faster proving and lower memory needs, which made shielded use plausible on ordinary hardware. Blossom came in December 2019 and cut the target block interval from 150 seconds to 75, a change deliberately scheduled before the first reduction of the block reward. Canopy, activated in late 2020, ended the founders reward, the share of early blocks that had gone to the company and its investors, and replaced it with a different funding arrangement. Critics had called that share a premine at launch.</p>
+				<p>NU5 arrived in 2022 and introduced the Orchard shielded pool, unified addresses that bundle several payment types into one string, and Halo 2 proving, which removed the need for a trusted setup ceremony. NU6 followed in November 2024 and restructured how the funded portion of the reward is handled, moving it into a lockbox that releases money over time. A disclosure in 2026 showed what happens when a proof system is wrong: a flaw in the Orchard circuit could in principle have let an attacker mint coins inside the shielded pool unnoticed, and the Ironwood upgrade, identified as NU6.3 and activated at block height 3,428,143, moved funds into a corrected pool so the supply could be verified again. In that same year zcashd, the original node program, reached the end of its support.</p>
+				<p>Zcash is specified in improvement proposals called ZIPs and in a written protocol specification, and development is spread across several organizations. The Electric Coin Company employed the cryptographers who wrote much of the protocol, the Zcash Foundation maintains Zebra, an independent node written in Rust, and the Zcash Community Grants program funds smaller contributors. Two implementations matter, since the funding share exists partly so that more than one team can ship consensus code, which is what allowed Zebra to carry the network after the older program was retired.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The snippet on this page uses a zcash module from the libit package and prints the legacy transparent address it derives, the kind that begins with t1, together with the private key. That distinction is the key thing to understand when checking a balance. Transparent addresses live on a visible ledger, so an explorer can list their balance and history, and the Zcash Explorer site as well as Blockchair both index activity for t addresses. Shielded funds cannot be found that way, because the chain publishes encrypted notes rather than balances, so there is no address to search; a shielded balance is something your wallet works out when it can decrypt its notes, and only a viewing key lets a third party audit it. Since the code generated a new key, the address it printed will read zero.</p>
+				<p>Custody here is wider in one direction and narrower in another. A full node gives the strongest position for shielded use, since a light client must be told which notes might be yours, and two implementations exist: zcashd, the original program, and Zebra, the foundation's Rust node. Wallets that handle unified addresses are the practical choice for most people, and hardware wallets hold the key while companion software fetches notes from a server, which can reveal metadata about your activity. Exchange support for shielded addresses has been inconsistent, so a beginner will usually move transparent balances in and out. Whoever holds your private key or seed phrase controls the funds completely, so never paste it into a website, since a leaked key here can also expose history you were trying to keep private.</p>
+				<h3>Check Zcash Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://mainnet.zcashexplorer.app" target="_blank" rel="noopener noreferrer">https://mainnet.zcashexplorer.app</a> - transparent addresses and blocks</li>
+					<li><a href="https://blockchair.com/zcash" target="_blank" rel="noopener noreferrer">https://blockchair.com/zcash</a> - filterable chain data</li>
+					<li><a href="https://sochain.com/zec" target="_blank" rel="noopener noreferrer">https://sochain.com/zec</a> - transparent address balance history</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://z.cash" target="_blank" rel="noopener noreferrer">Official website</a></li>
+					<li><a href="https://zips.z.cash" target="_blank" rel="noopener noreferrer">Protocol specification and ZIPs</a></li>
+					<li><a href="https://github.com/zcash/zcash" target="_blank" rel="noopener noreferrer">zcashd source code</a></li>
+					<li><a href="https://github.com/ZcashFoundation/zebra" target="_blank" rel="noopener noreferrer">Zebra node source code</a></li>
+					<li><a href="https://zfnd.org" target="_blank" rel="noopener noreferrer">Zcash Foundation</a></li>
+					<li><a href="https://mainnet.zcashexplorer.app" target="_blank" rel="noopener noreferrer">Block explorer, Zcash Explorer</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

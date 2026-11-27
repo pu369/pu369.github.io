@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Monero - pu369.com" />
+    <title>Monero - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Monero</h2>
+				<img src="/img/monero.png" alt="Monero">
+					<pre class="coin-code"><code>#pip install monero
+
+import monero
+from monero.seed import Seed
+
+# 1. os.urandom
+s = Seed()
+
+# 2. direct derive key and address
+print("mnemonic (25word):", s.phrase)
+print("seed (hex):", s.hex)
+
+print("\n")
+      
+# Monero has two private keys
+print("private key (Spend):", s.secret_spend_key())
+print("private key (View):", s.secret_view_key())
+
+print("\n")
+
+print("public key (Spend):", s.public_spend_key())
+print("public key (View):", s.public_view_key())
+print("address:", s.public_address())</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Monero came out of an argument about fairness rather than out of a new idea. In 2012 and 2013 a pseudonymous researcher writing as Nicolas van Saberhagen published the CryptoNote papers, which described transactions where the sender, the receiver and the amount are all hidden at once. It combines ring signatures, which mix a real input among decoys, with one time keys created for every payment, so the ledger never names a real destination. The first coin running that code was Bytecoin, whose blockchain had been producing blocks quietly for a long time before the project introduced itself publicly in 2014. That sequence was the problem. Most of the coins that would ever exist had already been mined and sat with a small inner group before an outsider could take part, which much of the CryptoNote community regarded as a disqualifying premine.</p>
+				<p>The answer was a fork, announced on April 18, 2014 as BitMonero and soon shortened to Monero, the Esperanto word for coin. Forum contributors built it, and within a month leadership changed: the maintainer the community had appointed pushed changes that moved the code back toward Bytecoin, so contributors reversed that direction and Riccardo Spagni, a South African developer known as fluffypony, took the public lead. Monero began with no premine, no investor allocation and no token sale, so the only way to obtain coins in April 2014 was to mine them or buy them from someone who had. That starting condition still shapes the project: no company behind it, no treasury created by a sale, and privacy treated as a default that applies to everyone rather than as an optional mode.</p>
+				<h3>History</h3>
+				<p>Most named upgrades are privacy work that the whole network had to activate. Ring Confidential Transactions, which hide the amount of every payment, shipped in 2016 and became mandatory in January 2017. Before that change the addresses were hidden but values were still readable, so analysts could follow large flows by amount alone. Bulletproofs, a shorter and faster form of zero knowledge proof, replaced the earlier range proofs in October 2018, which shrank transaction sizes dramatically and made everyday fees practical.</p>
+				<p>The second theme is mining and supply. Monero deliberately stayed mineable on ordinary processors, and in late 2019 it replaced its earlier memory hard algorithm with RandomX, designed so that general purpose computers compete well against specialized hardware. Releases during 2021 and 2022 cut the default number of decoys, enforced a minimum lock on new outputs to close manipulation tricks that exchanges kept hitting, and shortened the target block time. The same period ended the original emission curve, after which every block pays a small fixed reward. That tail emission means the supply grows by a modest constant amount each year forever, on purpose, so miners keep being paid from issuance and not from fees alone.</p>
+				<p>Governance is unglamorous and there is nothing to buy into. Changes are written up as research proposals, reviewed by the Monero Research Lab, implemented in the daemon and wallets, and given public hard fork dates so exchanges and node operators can prepare. Work is paid for by the community. The longest running mechanism was the Community Currency Certification System, later replaced by a Monero Fund style process in which a contributor posts a proposal with milestones, supporters pledge coins, and funds move only once the community certifies the work. A general fund covers audits and infrastructure, and its balance is published so donors can check it. One further fact belongs in the history: because the defaults hide flows, regulators single Monero out more than any other asset, and exchanges in several jurisdictions have delisted it.</p>
+				<h3>Checking Your Balance</h3>
+				<p>Monero is the coin on this page where pasting an address into a website does not reveal a balance, and the reason is the design rather than the tooling. Payments sent to your published address do not appear at that address. Each one creates a fresh one time key, and the ledger records only that key, so there is no address to look up in the Bitcoin sense. What makes those outputs visible to you is your view key. The snippet on this page prints the pieces involved: a twenty five word mnemonic, the secret and public spend keys, the secret and public view keys, and a standard address. The address is safe to publish. The secret spend key controls the money outright. The view key sits between the two, and it is what a viewer actually needs.</p>
+				<p>So a balance is produced by a wallet, not by an explorer. Give your address and your view key to software that supports a view only wallet, point it at a node you run or a remote node you are willing to trust, and it scans the chain for outputs your view key recognizes, subtracts what has been spent, and reports a total. It is also how an auditor gets visibility without the power to move funds. Monero wallets also hand out subaddresses, extra receiving addresses derived from the same keys, and the wallet totals them into one figure. Public explorers show blocks, fees and transaction proofs but cannot say what an address holds. The safety rule matters most here: the mnemonic or the spend key is the money, so never type or paste either into a website, and remember that a privacy chain leaves no public trail to appeal to.</p>
+				<h3>Check Monero Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://www.xmrchain.net" target="_blank" rel="noopener noreferrer">https://www.xmrchain.net</a> - blocks and transactions only, no balances</li>
+					<li><a href="https://blockchair.com/monero" target="_blank" rel="noopener noreferrer">https://blockchair.com/monero</a> - blocks and payments, a view key is still needed</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://www.getmonero.org/" target="_blank" rel="noopener noreferrer">Monero official site</a></li>
+					<li><a href="https://github.com/monero-project/monero" target="_blank" rel="noopener noreferrer">Monero core source repository</a></li>
+					<li><a href="https://monerodocs.org/" target="_blank" rel="noopener noreferrer">Community Monero documentation</a></li>
+					<li><a href="https://www.xmrchain.net/" target="_blank" rel="noopener noreferrer">Monero blockchain explorer</a></li>
+					<li><a href="https://web.getmonero.org/resources/developer-guides/wallet-rpc.html" target="_blank" rel="noopener noreferrer">Monero wallet RPC developer guide</a></li>
+					<li><a href="https://www.getmonero.org/2021/06/24/general-fund-2020-2021-report.html" target="_blank" rel="noopener noreferrer">Monero community general fund report</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

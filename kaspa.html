@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Kaspa - pu369.com" />
+    <title>Kaspa - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Kaspa</h2>
+				<img src="/img/kaspa.png" alt="Kaspa">
+					<pre class="coin-code"><code>from kaspa import Mnemonic, XPrv, PrivateKeyGenerator, NetworkType
+
+# 1. Generate a 24-word mnemonic (Kaspa)
+mnemonic = Mnemonic.random()
+print("mnemonic:", mnemonic.phrase)
+
+# 2. mnemonic -&gt; seed -&gt; extend private_key
+seed = mnemonic.to_seed()
+xprv = XPrv(seed)
+
+# 3. PrivateKeyGenerator(account index 0)
+key_gen = PrivateKeyGenerator(xprv, False, 0)
+
+# 4. Derive the address
+private_key = key_gen.receive_key(0)
+address = private_key.to_address(NetworkType.Mainnet)
+
+print("address:", address.to_string())  # kaspa:qp...
+print("private_key:", private_key.to_string())  # hex </code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Kaspa came out of academic research rather than a product launch. The protocol is credited to Yonatan Sompolinsky, whose earlier work on Bitcoin security at the Hebrew University of Jerusalem and later at Harvard asked what a network should do with valid blocks that arrive at the same time. The project history page describes that line of work as the starting point. Implementation was carried out by a small group of core developers, including Michael Sutton, Shai Wyborski, Mike Zak, Elichai Turkel and Ori Newman, working through DAGLabs, a company backed by the investment firm Polychain Capital.</p>
+				<p>The technical goal is more blocks without giving up proof of work. On a single chain a block that arrives late becomes an orphan and the hashing work behind it earns nothing, so the interval between blocks has to stay slow to keep those losses rare. Kaspa drops the single tip. Every valid block is kept in a directed acyclic graph, and a rule called GHOSTDAG orders that graph and selects the heaviest set of blocks that can coexist safely, so blocks created in parallel support one another instead of competing. A Kaspa block is still an ordinary proof of work block with normal transaction rules and unspent outputs. The change is structural, and it is what lets the chain use sub second blocks while miners keep most of their expected reward.</p>
+				<h3>History</h3>
+				<p>Mainnet launched in November 2021 as a fair launch, meaning no premine, no token sale and no allocation reserved for the company or its backers, with coins entering circulation only through mining. The first weeks were rough because a software defect let nodes follow incompatible versions of the chain, and the community consolidated onto a corrected client. Around that period DAGLabs and Polychain waived their intellectual property claims on the code. DAGLabs is no longer the center of the project, which is now maintained by a loose group of developers, researchers and community organizations.</p>
+				<p>The largest change so far is the Crescendo upgrade, whose stages lifted mainnet from one block per second to ten and replaced the issuance schedule with a monthly decay toward a fixed supply; the final stage activated at a preset difficulty adjustment score in May 2025. The node software was rewritten in Rust in a repository called rusty-kaspa that also holds the command line wallet and the libraries used by browser and mobile wallets, and that rewrite ran on public testnets from January 2024. In June 2026 an upgrade named Toccata activated and added native assets, revised covenant rules, a scripting language called SilverScript and the KRC-20 token standard, which moves user issued tokens into the protocol layer. Roadmap material points at millisecond block intervals and privacy work as the next steps.</p>
+				<p>Governance is informal, which matters when you weigh claims about what comes next. There is no foundation that owns the chain and no token based vote; proposals are discussed in public by researchers and node operators, implemented by the core developer group, and activated at difficulty adjustment scores that node operators adopt by upgrading. Funding is unusual too, because a project with no premine and no sale has no obvious treasury, so the work is carried by contributors, community groups and companies building on Kaspa. Compared with foundation run chains, the record of who decides and who pays is thinner and harder to check.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The snippet on this page never contacts the network, it only derives keys. It generates a seed phrase, turns it into an extended private key and then prints two values: a public address and the private key that controls it. Only the address is meant to leave your machine. Kaspa addresses begin with the prefix kaspa: because the chain uses the bech32m encoding with its own readable prefix, and test networks use a different prefix such as kaspatest:, so a copied address tells you at a glance whether it belongs on mainnet. To see a balance you paste the address into a block explorer, which shows the transactions and the unspent outputs that add up to it. Explorer naming is less standardized here than on older chains, because several independent sites index the same data under different names, and the explorer linked from the official site shows blocks, transactions and address details. With many blocks per second a balance can change within moments, and a payment you just made may appear before every node has finished syncing.</p>
+				<p>Wallet choices run from full control to full convenience. The most private setup is a full node running the Rust client with its command line wallet, because you validate the chain yourself instead of trusting someone's server. Next come desktop and browser extension wallets and then mobile apps, several of which the official wallet page lists. Hardware wallets such as Ledger and OneKey pair with a software wallet so that signing stays on the device while the interface stays usable. At the convenient end an exchange holds the coins, which means the deposit address belongs to the exchange and its custody practices become part of your risk. One rule covers all of these: the private key or the seed phrase gives anyone who sees it complete control of the funds, so never paste either one into a website, an explorer, a support chat or any tool that promises to recover them.</p>
+				<h3>Check Kaspa Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://kaspa.stream" target="_blank" rel="noopener noreferrer">https://kaspa.stream</a> - DAG blocks and address balances</li>
+					<li><a href="https://explorer.kaspa.org" target="_blank" rel="noopener noreferrer">https://explorer.kaspa.org</a> - the official explorer for blocks and addresses</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://kaspa.org" target="_blank" rel="noopener noreferrer">Official website</a></li>
+					<li><a href="https://docs.kaspa.org" target="_blank" rel="noopener noreferrer">Official documentation</a></li>
+					<li><a href="https://kaspa.org/hodl" target="_blank" rel="noopener noreferrer">Wallet options</a></li>
+					<li><a href="https://kaspa.stream" target="_blank" rel="noopener noreferrer">Block explorer</a></li>
+					<li><a href="https://github.com/kaspanet/rusty-kaspa" target="_blank" rel="noopener noreferrer">Node software and command line wallet source code</a></li>
+					<li><a href="https://research.kas.pa" target="_blank" rel="noopener noreferrer">Research papers</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Avalanche - pu369.com" />
+    <title>Avalanche - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Avalanche</h2>
+				<img src="/img/avalanche.png" alt="Avalanche">
+					<pre class="coin-code"><code>from web3 import Web3
+
+# account(include private key and address)
+account = Web3().eth.account.create()
+
+print("Address:", account.address)
+print("Private Key:", account.key.hex())</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Avalanche grew out of academic work on distributed systems. Emin Gun Sirer, a computer science professor at Cornell who had spent years on consensus and security research, developed the protocol with two of his students, Maofan Yin and Kevin Sekniqi, and founded Ava Labs in Brooklyn in 2018 to build it. The core idea was a different answer to the old tradeoff between speed and safety. Instead of asking every node to agree with every other node, each node polls a small random sample of peers, asks again, and repeats with growing samples until the whole network converges on the same answer, which is how the chain reaches a decision in about two seconds.</p>
+				<p>The problem it aimed at was the one Ethereum presented at the time: slow blocks, fees that climb whenever demand does, and no clean way to run a chain built for a single application. So the project shipped a platform rather than one chain. The primary network contains three built-in blockchains, a trading chain for issuing assets, a platform chain for staking and validator management, and a contract chain that speaks the Ethereum virtual machine, and on top of that anyone can launch their own chain that borrows the same set of validators. The coin, AVAX, pays for that work, and the base fee for each transaction is destroyed rather than handed to validators, which ties the money supply to actual usage.</p>
+				<h3>History</h3>
+				<p>A small seed sale in early 2019 and a much larger public sale in July 2020 came before the main network opened in September 2020, and the Ethereum compatible contract chain followed within months. The pre-sale structure produced an argument that followed the project from the start, since much of the supply reached professional investors long before retail buyers and unlocks stretched over years. Custom chains, originally called subnets, became practical for production use during 2022, and the foundation that now funds most ecosystem work was created the same year on the back of a large 2021 raise.</p>
+				<p>Stability became the hard part. In March 2023 the contract chain stopped producing blocks twice inside a few days, once for more than two hours and once for about eighty minutes, because too many validators were running mismatched node software while the network prepared an upgrade called Cortina, which was postponed as a result. A defect in how nodes shared gossip paused block production again in February 2025 until operators upgraded. Sirer publicly argued that many competing chains would be eliminated over the following years, a line that critics found convenient. A 2022 whistleblower report alleging that Ava Labs had quietly backed legal attacks on a rival blockchain, which the company denied, added a separate reputational dispute.</p>
+				<p>The largest change arrived in December 2024 with an upgrade called Etna, also marketed as Avalanche9000. It removed the requirement that validators of a custom chain stake a large fixed amount of the coin, moved validator management off the platform chain and onto each individual chain, and sharply lowered the minimum gas price on the contract chain, which together made the application specific chains the project's main pitch. Governance has no on-chain voting machine: changes are drafted as Avalanche Community Proposals, debated in public, and adopted by node operators, while the Avalanche Foundation, whose board is drawn from the ecosystem, pays for grants and stimulus programs. Ava Labs, still led by Sirer, writes most of the core software.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The snippet above derives a keypair, and Avalanche is unusual in that one set of keys can appear in three different shapes. The contract chain uses the familiar hexadecimal address beginning with 0x, while the trading and platform chains use prefixed strings beginning with X-avax and P-avax. For everyday use you almost always want the 0x form, and that is what you paste into an explorer. Snowtrace covers the contract chain and shows the balance, tokens, transaction history and fees. The explorer run by the Avalanche team covers the platform and trading chains, which is where staked coins and inter-chain transfers appear, so an EVM page alone will not show you everything you own.</p>
+				<p>Wallet categories are the familiar ones: run the node software yourself if you want to be infrastructure, use a browser or mobile wallet for ordinary self-custody, connect MetaMask by adding the contract chain as a custom network, keep long-term holdings on a hardware device, or leave coins with an exchange and accept that its keys move your money. The two mistakes specific to this network are choosing the wrong chain on a withdrawal form and expecting one chain to see another. Selecting a different Avalanche chain, or sending a token version of the coin that lives on some other blockchain, will not arrive where your wallet is looking, and moving coins between the trading chain and the contract chain is an explicit export and import step rather than a transfer. There is no memo or destination tag on Avalanche, so treat any form that demands one as a signal to read that exchange's help page first. And the standing rule still applies: the private key or recovery phrase is full control of the funds, and no genuine support service will ever ask you to paste it somewhere.</p>
+				<h3>Check Avalanche Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://explorer.avax.network" target="_blank" rel="noopener noreferrer">https://explorer.avax.network</a> - official explorer for all Avalanche chains</li>
+					<li><a href="https://snowtrace.io" target="_blank" rel="noopener noreferrer">https://snowtrace.io</a> - C-Chain contracts and token transfers</li>
+					<li><a href="https://avascan.info" target="_blank" rel="noopener noreferrer">https://avascan.info</a> - P-Chain, X-Chain and staking lookups</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://www.avalanche.com" target="_blank" rel="noopener noreferrer">Official website</a></li>
+					<li><a href="https://docs.avax.network" target="_blank" rel="noopener noreferrer">Documentation</a></li>
+					<li><a href="https://build.avax.network" target="_blank" rel="noopener noreferrer">Developer resources</a></li>
+					<li><a href="https://explorer.avax.network" target="_blank" rel="noopener noreferrer">Official explorer for the platform and trading chains</a></li>
+					<li><a href="https://snowtrace.io" target="_blank" rel="noopener noreferrer">Contract chain block explorer</a></li>
+					<li><a href="https://github.com/ava-labs/avalanchego" target="_blank" rel="noopener noreferrer">Source code for the node software</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

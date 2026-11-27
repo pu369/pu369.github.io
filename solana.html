@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Solana - pu369.com" />
+    <title>Solana - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Solana</h2>
+				<img src="/img/solana.png" alt="Solana">
+					<pre class="coin-code"><code>from solders.keypair import Keypair
+import base58
+
+keypair = Keypair()
+
+public_key =str(keypair.pubkey())
+
+private_key =base58.b58encode(bytes(keypair)).decode('utf-8')
+
+print(public_key)
+
+print(private_key)</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Solana began with a whitepaper published in late 2017 by Anatoly Yakovenko, an engineer who had worked on systems software at Qualcomm and briefly at Dropbox. His argument was that blockchains were slow less because of any competition to solve puzzles and more because honest computers had no cheap way to agree on when something had happened. The mechanism he proposed, a cryptographic timestamp called Proof of History, lets a node show that time has passed without asking its neighbors, which frees them to check many transactions at once instead of waiting in line. The project was originally called Silk and was renamed after Solana Beach in California, where part of the small early team had lived.</p>
+				<p>The design goal was one chain doing the work that other networks push into layers of add-on systems: blocks arriving several times a second, transactions executed in parallel, and fees low enough that sending small amounts or running a consumer application would not be absurd. Yakovenko co-founded a company later known as Solana Labs with Greg Fitzgerald and Raj Gokal, and the technical pitch borrowed from high performance computing culture rather than from existing blockchain practice. That ambition came with a tradeoff the first years made plain. A machine tuned close to its limits is fast, and it is also harder to operate, and the network spent several years learning that lesson in front of its users.</p>
+				<h3>History</h3>
+				<p>After a first testnet in 2018 and private sales, the live network started in March 2020 under the name mainnet beta, a label that stayed accurate for years. Early versions stalled repeatedly. A defect in the layer that spreads blocks across the network stopped it for hours soon after launch, an unusually crowded token sale in September 2021 caused a disruption lasting most of a day, and 2022 alone saw interruptions traced to a popular NFT mint, to a feature called durable nonces, and to a misconfigured node. The remedy looked the same each time: validators coordinating a restart and a software upgrade while the explorer sat still.</p>
+				<p>The most serious crisis arrived from outside the protocol. In November 2022 the exchange FTX collapsed, and its founder Sam Bankman-Fried had been the most visible backer of Solana, with large holdings held through affiliated firms. Trust in the project took a direct hit, and a decision by a group of validators to freeze addresses tied to the failed exchange, made with a software patch rather than through a court, produced an argument about censorship that has not entirely gone away. The chain kept producing blocks, and the ecosystem rebuilt around smaller holders and new applications.</p>
+				<p>Since then reliability has been the main product line. A second, independently written client from Jump Crypto called Firedancer began producing blocks on the main network in 2025, so a single bug in one code base is less likely to stop everything, while the original client continues as Agave, maintained by Anza, a team spun out of Solana Labs. Protocol changes are written as Solana Improvement Documents and put to a vote of validators; decisions over economic parameters in 2024 and 2025 drew record participation along with complaints that a few large operators decide too much. In mid-2026, a formal on-chain proposal system replaced that informal signaling and let delegators override the validators they stake through, and a consensus redesign called Alpenglow, aimed at much faster finality, has been moving through testnets. Funding and outreach run mainly through the Solana Foundation, a Swiss nonprofit formed in 2019 that pays grants and operates a large staking delegation program whose influence is itself a recurring criticism.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The snippet prints a keypair. On Solana the public half is a base58 string, usually 43 or 44 characters of mixed letters and digits with no obvious pattern, and that string alone belongs in an explorer. The Solana Explorer, kept running by the foundation, and independent sites such as Solscan and SolanaFM show the coin balance, every signature the address has taken part in, the fee paid, and the tokens held. Reading a Solana page differs from reading an Ethereum one: your address is a single account, but each token you own sits in its own associated token account that the address controls, so a page can look quiet at the top and still list several assets further down.</p>
+				<p>For custody the usual ladder runs from a full node or rented RPC endpoint, which is infrastructure work rather than personal banking, through mobile and browser extension wallets such as Phantom or Solflare, to hardware wallets that sign on a separate device, to leaving coins on an exchange where somebody else holds the keys. Two details specific to this chain cost beginners money. Solana charges accounts a small deposit called rent, and an account emptied to the last unit can be removed from the ledger, so token accounts need a little of the native coin behind them. Address strings carry no checksum either, so one mistyped character gives a different address that still looks perfectly valid, which is why you should compare the first and last few characters after copying. Deposits at exchanges normally need no memo or destination tag, though you should still read whatever the form says. As everywhere, the private key or seed phrase is the money, and no legitimate site, support desk or prize will ever ask you to type it in.</p>
+				<h3>Check Solana Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://explorer.solana.com" target="_blank" rel="noopener noreferrer">https://explorer.solana.com</a> - the official account and signature explorer</li>
+					<li><a href="https://solscan.io" target="_blank" rel="noopener noreferrer">https://solscan.io</a> - token and SPL balance lookups</li>
+					<li><a href="https://solana.fm" target="_blank" rel="noopener noreferrer">https://solana.fm</a> - decoded transactions and account views</li>
+					<li><a href="https://orb.helius.dev" target="_blank" rel="noopener noreferrer">https://orb.helius.dev</a> - fast address history and balances</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://solana.com" target="_blank" rel="noopener noreferrer">Official website</a></li>
+					<li><a href="https://solana.com/docs" target="_blank" rel="noopener noreferrer">Documentation</a></li>
+					<li><a href="https://explorer.solana.com" target="_blank" rel="noopener noreferrer">Official block explorer</a></li>
+					<li><a href="https://solscan.io" target="_blank" rel="noopener noreferrer">Solscan block explorer</a></li>
+					<li><a href="https://solana.fm" target="_blank" rel="noopener noreferrer">SolanaFM block explorer</a></li>
+					<li><a href="https://github.com/anza-xyz/agave" target="_blank" rel="noopener noreferrer">Source code for the Agave client</a></li>
+					<li><a href="https://www.anza.xyz" target="_blank" rel="noopener noreferrer">Anza, the core client team</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

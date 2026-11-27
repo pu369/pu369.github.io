@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Toncoin - pu369.com" />
+    <title>Toncoin - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Toncoin</h2>
+				<img src="/img/toncoin.png" alt="Toncoin">
+					<pre class="coin-code"><code>#pip install tonutils
+
+from ton_core import NetworkGlobalID, WalletV4Config
+from tonutils.clients import ToncenterClient
+from tonutils.contracts import WalletV4R2
+
+# The address may differ between V4R2 and V3R2 wallets
+# NetworkGlobalID.TESTNET or NetworkGlobalID.MAINNET)
+client = ToncenterClient(network=NetworkGlobalID.MAINNET)
+
+# Create a new wallet
+wallet, public_key, private_key, mnemonic = WalletV4R2.create(client, config=WalletV4Config())
+
+print("address:", wallet.address.to_str(is_bounceable=False))
+print("mnemonic:", " ".join(mnemonic))</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Toncoin began inside Telegram. In 2018 the messaging company raised about 1.7 billion dollars in two private rounds to build the Telegram Open Network and a token named Gram, and the design was led by Nikolai Durov, a mathematician who co founded the app with his brother Pavel. The architecture was unusual from the start. A masterchain records the network configuration and the validator set, workchains hold accounts, and each workchain splits into shardchains as load grows. Every account, including an ordinary wallet, is a smart contract on a machine called TVM, and blocks are agreed by a proof of stake protocol named Catchain.</p>
+				<p>The problem Telegram was trying to solve was distribution. An app with hundreds of millions of users could carry a payments rail that people never had to install separately, and the sharded design existed to survive that load. What happened next separated the token from its sponsor. Regulators moved against the sale of Gram, the company withdrew, and the chain continued in the hands of independent operators. For a beginner the practical point is simple: Toncoin today is a public blockchain maintained by its own validators and by an open source developer community, and an address on it is not a Telegram account.</p>
+				<h3>History</h3>
+				<p>On October 11, 2019, only weeks before the planned launch, a federal court in New York granted the SEC a temporary restraining order that blocked the distribution of Gram. Telegram appealed, missed its own deadline of April 30, 2020, and in May 2020 Pavel Durov announced the company was ending its work on the blockchain. A settlement in June 2020 required the company to pay 18.5 million dollars and to return funds to Gram investors. Because the code and papers were already open source, independent developers had what they needed. The remaining coins went into giver smart contracts that distributed them to anyone willing to do proof of work on the test chain.</p>
+				<p>Node operators brought the chain back up in 2020, and a small open source team calling itself NewTON studied the published design and restarted development. That team later became the TON Foundation, and the network that had been maintained as a long running testnet was renamed the mainnet in 2021. The project took a new name, The Open Network, and the token became Toncoin. Proof of work distribution ended in June 2022, when the network completed its transition to staking based consensus. A rival branch called Free TON, later renamed Everscale, is a separate chain. Toncoin appeared on major exchanges from late 2021, and Telegram later returned to the ecosystem by building a wallet into the app and running Fragment, an on chain marketplace for usernames.</p>
+				<p>Governance sits with validators, who are elected by stake through on chain election contracts. Standing for election takes a very large stake, and the masterchain caps its committee at 100 validators while each shard uses 23. Parameters change through configuration transactions that validators vote on, and a community vote set a rule that half of collected fees are burned. In April 2026 the network activated an upgrade called Catchain 2.0, cutting the block interval from roughly 2.5 seconds to about 400 milliseconds, and Telegram's founder announced the company would take over from the TON Foundation as the network's largest validator. Fees were reduced sharply in the same period. In June 2026 a community vote passed with about 81 percent support and renamed the token back to its original name, Gram, a label change with no effect on balances, addresses or contracts.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The Python snippet here builds a wallet using the widely deployed WalletV4R2 contract code and prints an address and a 24 word recovery phrase. Only the address is safe to share. Paste it into a Ton block explorer, where Tonscan, Tonviewer and the community TON Explorer are the commonly used ones, and you will see the balance, the transaction history, and the contract code deployed at that account. One detail in the output matters more than it looks. Toncoin addresses have two printable forms, a bounceable form that usually begins with EQ and a non bounceable form that usually begins with UQ, and this snippet prints the non bounceable one. A payment to a bounceable address that hosts no contract is returned to the sender, which protects you from a typo, but some exchanges ask for the other form, so copy exactly what the withdrawal screen requests.</p>
+				<p>Wallet choices run from a full node built from the ton node packages, which is how validators and dedicated self verifiers connect, through mobile and browser extension wallets such as Tonkeeper for daily use, to hardware wallets for cold storage, to exchange custody. Two traps are specific to this chain. Many exchanges credit deposits only if you attach the comment or memo they show alongside their deposit address, because the address belongs to the exchange and the comment identifies your account, so sending without it leaves recovery in their hands. Also, an account must hold a little Toncoin for fees and on chain storage, so do not send an entire balance away and then wonder why the next transaction fails. As on every other network, the seed phrase is the money: never type it into a website, and never hand it to anyone who claims to be support.</p>
+				<h3>Check Toncoin Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://tonscan.org" target="_blank" rel="noopener noreferrer">https://tonscan.org</a> - address balances and jetton history</li>
+					<li><a href="https://tonviewer.com" target="_blank" rel="noopener noreferrer">https://tonviewer.com</a> - wallet balances, tokens and NFTs</li>
+					<li><a href="https://explorer.toncoin.org" target="_blank" rel="noopener noreferrer">https://explorer.toncoin.org</a> - raw block and message detail</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://ton.org" target="_blank" rel="noopener noreferrer">Official website</a></li>
+					<li><a href="https://docs.ton.org" target="_blank" rel="noopener noreferrer">Official documentation</a></li>
+					<li><a href="https://github.com/ton-blockchain" target="_blank" rel="noopener noreferrer">Source code organization</a></li>
+					<li><a href="https://tonscan.org" target="_blank" rel="noopener noreferrer">Tonscan block explorer</a></li>
+					<li><a href="https://tonviewer.com" target="_blank" rel="noopener noreferrer">Tonviewer block explorer</a></li>
+					<li><a href="https://explorer.toncoin.org" target="_blank" rel="noopener noreferrer">TON Explorer block explorer</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

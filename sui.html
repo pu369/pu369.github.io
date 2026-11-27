@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Sui - pu369.com" />
+    <title>Sui - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Sui</h2>
+				<img src="/img/sui.png" alt="Sui">
+					<pre class="coin-code"><code>from bip_utils import (
+    Bip39MnemonicGenerator, Bip39WordsNum, Bip39SeedGenerator,
+    Bip44, Bip44Coins
+)
+
+# 1. Generate a 12-word mnemonic
+mnemonic = Bip39MnemonicGenerator().FromWordsNumber(Bip39WordsNum.WORDS_NUM_12)
+print("mnemonic:", mnemonic)
+
+# 2. seed
+seed_bytes = Bip39SeedGenerator(mnemonic).Generate()
+
+# 3. Derive the Sui BIP44 path
+bip44_ctx = Bip44.FromSeed(seed_bytes, Bip44Coins.SUI).DeriveDefaultPath()
+
+# 4. address and private_key_hex
+address = bip44_ctx.PublicKey().ToAddress()
+private_key_hex = bip44_ctx.PrivateKey().Raw().ToHex()
+
+print("Sui address:", address)
+print("private_key (hex):", private_key_hex)</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Sui and Aptos share a parent, so the origin is easiest to tell once. Meta, then called Facebook, announced a blockchain named Libra in 2019, intended as a payments ledger operated by a consortium. Regulatory resistance forced a rename to Diem and a much narrower plan, and by early 2022 the association behind it had abandoned the launch, sold the intellectual property to a bank holding company, and returned capital to its members. The network died but the engineering did not, because Move, the smart contract language the project produced, had already been published along with research on its consensus and execution. Move treats assets as resources that must be used exactly once instead of as rows in a balance sheet. Two separate groups of former Diem engineers, at two companies, read the same material and reached different conclusions, which is why there are two Move chains.</p>
+				<p>Sui came from Mysten Labs, founded in 2021 by engineers who had worked on Diem, and it is the more divergent of the two designs. Its founding question was not how to speed up a ledger but what a chain looks like if you optimize for owning digital things. On a conventional blockchain every transaction must be placed in one global order before it settles, so everything waits for everything else. On Sui, a transaction that moves an object owned by a single sender and touches nothing shared can be certified without that global ordering and confirms immediately, while transactions involving shared objects fall back to a consensus round. The unit of the system is the object rather than the account, so a wallet balance is really a set of objects your address owns. The company raised venture financing, which funded years of development before any network existed.</p>
+				<h3>History</h3>
+				<p>Sui spent a long time in testing. An internal development network ran during 2022, a public testnet followed in August 2022, and mainnet opened on May 3, 2023. Token economics were part of the launch conversation: total supply is fixed at ten billion, with a large share reserved for ecosystem programs, community plans, early contributors and investors on multi year vesting. As those schedules delivered, periodic unlocks became a recurring complaint, which illustrates how venture financed chains differ from the mining based coins elsewhere on this site.</p>
+				<p>Protocol work has a name attached to each step. The original consensus stack paired a data availability component called Narwhal with a Byzantine consensus component called Bullshark, and that pair was replaced by Mysticeti, a Rust implementation of leader based consensus built to cut latency, which shipped during 2024 along with further fast path work. Other named pieces are zkLogin, which lets an ordinary web identity from a login provider drive a chain address so a wallet can be created without writing a phrase onto paper, and DeepBook, a shared order book seeded partly from network reserves. There is also Walrus, a storage network built by people connected to the same company and settled on Sui.</p>
+				<p>Responsibility is split between a company and a foundation. Mysten Labs employs much of the core engineering team and publishes code in a public repository, while the Sui Foundation describes itself as the independent steward of the protocol and runs most of the ecosystem money, including developer grants, an accelerator, academic research awards, staking programs and direct investments in projects. Security is proof of stake: holders delegate coins to validators, and upgrades are adopted through governance voting. A beginner should note where the weight sits, since one company writes most of the software and one foundation holds most of the ecosystem budget.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The snippet on this page derives an Ed25519 key pair from a recovery phrase using a standard derivation path and prints two strings: an address beginning with 0x, and the matching private key in hex. The address is public and is the only one of the two that belongs in a block explorer. Paste it into the official explorer and the account page lists the coins and objects that address owns, the tokens and digital assets held there, and its history, while community explorers show the same data. What surprises people arriving from Bitcoin is that Sui does not store a single balance figure against an address. SUI sits inside coin objects, each a separate item you own, which is why the command line tool prints a list instead of one number, and why an explorer shows several rows that your wallet quietly totals.</p>
+				<p>For holding, the usual categories apply. You can run a full node and use the client command line, which manages keys locally and queries the same interface the explorer uses. Mobile and browser extension wallets keep keys on your device and sign for web applications. Hardware wallets isolate the key on a second device, worthwhile on a chain where one signature can also hand control of an owned object to a contract. Exchange accounts are custodial, so the figure there is the exchange's bookkeeping rather than a state you control. One rule covers all of them: the private key or the recovery phrase controls every object the address owns, so never type or paste it into a website, and treat any page, airdrop form or support agent that asks for it as an attempt to steal.</p>
+				<h3>Check Sui Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://explorer.sui.io" target="_blank" rel="noopener noreferrer">https://explorer.sui.io</a> - the official explorer for addresses and objects</li>
+					<li><a href="https://suiscan.xyz" target="_blank" rel="noopener noreferrer">https://suiscan.xyz</a> - wallet balances and token holdings</li>
+					<li><a href="https://suivision.xyz" target="_blank" rel="noopener noreferrer">https://suivision.xyz</a> - objects, balances and validator data</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://sui.io/" target="_blank" rel="noopener noreferrer">Sui official site</a></li>
+					<li><a href="https://docs.sui.io/" target="_blank" rel="noopener noreferrer">Sui documentation</a></li>
+					<li><a href="https://docs.sui.io/references/cli/client" target="_blank" rel="noopener noreferrer">Sui client command line reference</a></li>
+					<li><a href="https://github.com/MystenLabs/sui" target="_blank" rel="noopener noreferrer">Sui node source repository</a></li>
+					<li><a href="https://explorer.sui.io/" target="_blank" rel="noopener noreferrer">Official Sui explorer</a></li>
+					<li><a href="https://suiscan.xyz/" target="_blank" rel="noopener noreferrer">Suiscan community explorer</a></li>
+					<li><a href="https://suifoundation.org/" target="_blank" rel="noopener noreferrer">Sui Foundation</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

@@ -1,48 +1,162 @@
 <!doctype html>
-<html  lang="zh-CN">
+<html  lang="en-US">
 <head>
-    <meta charset="utf-8" />   
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
     <meta name="description" content="pu369" />
-    <title>pu369博客</title>
-	<meta name="description" content="个人博客">
-   <meta name="keywords" content="pu369 博客">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>pu369.com</title>
 	<link href="./css/main.css" rel="stylesheet">
-	<script src="./js/jquery.js"></script> 
     <script src="./js/main.js"></script>
-
-	 </head>
-<body>
- <script src="./js/nav.js"></script>
+	<script src="./js/nav.js"></script>
+</head>
+<body>	
+<div class="page-title">
+    <h1>pu369.com</h1>
+    <h1>Cryptocurrency research </h1>
+    <span class="layout-indicator"></span>
+  </div>
 
   <div class="row">
-	<div class="cell"> 
-	<h2>html5+php超级快速建站教程（目录）</h2>
-<ol>
-<li><a href='1.html'>前言</a></li>	
-<li><a href='2.html'>准备开发环境</a></li>
-<li><a href='3.html'>hello world</a></li>
-<li><a href='4.html'>利用github免费空间</a></li>
-<li><a href='5.html'>建立本地项目结构</a></li>
-<li><a href='6.html'>编写index.html</a></li>
-<li><a href='7.html'>编写main.css</a></li>
-<li><a href='8.html'>编写nav.js</a></li>
-<li><a href='9.html'>编写1.html</a></li>
-<li><a href='10.html'>编写2.html</a></li>
-<li><a href='11.html'>教程结束</a></li>
-	</ol>
-<h2>其他</h2>
-<ul>
-<li><a href='15.html'>一些基本的php代码</a></li>	
-<li><a href='21.html'>html5拍照上传</a></li>
-	</ul>
-	<h2>每日股评</h2>
-<ul>
-<li><a href='22.html'>股评首页</a></li>
 
-	</ul>
-	</div>		
-	</div>
+    <div class="cell">
+		<div class="crypto-selector">
+		<label class="crypto-selector-label">Select Cryptocurrency</label>
+		<div class="crypto-grid" id="crypto-grid">
+		<button class="crypto-option selected" data-crypto="bitcoin" data-name="Bitcoin">
+		<img src="/img/bitcoin.png" alt="Bitcoin">
+		<span>Bitcoin</span>
+		</button>
+		<button class="crypto-option" data-crypto="ethereum" data-name="Ethereum">
+		<img src="/img/ethereum.png" alt="Ethereum">
+		<span>Ethereum</span>
+		</button>
+		<button class="crypto-option" data-crypto="bnb" data-name="BNB">
+		<img src="/img/bnb.png" alt="BNB">
+		<span>BNB</span>
+		</button>
+		<button class="crypto-option" data-crypto="solana" data-name="Solana">
+		<img src="/img/solana.png" alt="Solana">
+		<span>Solana</span>
+		</button>
+		<button class="crypto-option" data-crypto="xrp" data-name="XRP">
+		<img src="/img/xrp.png" alt="XRP">
+		<span>XRP</span>
+		</button>
+		<button class="crypto-option" data-crypto="cardano" data-name="Cardano">
+		<img src="/img/cardano.png" alt="Cardano">
+		<span>Cardano</span>
+		</button>
+		<button class="crypto-option" data-crypto="avalanche" data-name="Avalanche">
+		<img src="/img/avalanche.png" alt="Avalanche">
+		<span>Avalanche</span>
+		</button>
+		<button class="crypto-option" data-crypto="dogecoin" data-name="Dogecoin">
+		<img src="/img/dogecoin.png" alt="Dogecoin">
+		<span>Dogecoin</span>
+		</button>
+		<button class="crypto-option" data-crypto="polkadot" data-name="Polkadot">
+		<img src="/img/polkadot.gif" alt="Polkadot">
+		<span>Polkadot</span>
+		</button>
+		<button class="crypto-option" data-crypto="tron" data-name="Tron">
+		<img src="/img/tron.png" alt="Tron">
+		<span>Tron</span>
+		</button>
+		<button class="crypto-option" data-crypto="litecoin" data-name="Litecoin">
+		<img src="/img/litecoin.png" alt="Litecoin">
+		<span>Litecoin</span>
+		</button>
+		<button class="crypto-option" data-crypto="toncoin" data-name="Toncoin">
+		<img src="/img/toncoin.png" alt="Toncoin">
+		<span>Toncoin</span>
+		</button>
+		<button class="crypto-option" data-crypto="monero" data-name="Monero">
+		<img src="/img/monero.png" alt="Monero">
+		<span>Monero</span>
+		</button>
+		<button class="crypto-option" data-crypto="cosmos" data-name="Cosmos">
+		<img src="/img/cosmos.png" alt="Cosmos">
+		<span>Cosmos</span>
+		</button>
+		<button class="crypto-option" data-crypto="arbitrum" data-name="Arbitrum">
+		<img src="/img/arbitrum.png" alt="Arbitrum">
+		<span>Arbitrum</span>
+		</button>
+		<button class="crypto-option" data-crypto="filecoin" data-name="Filecoin">
+		<img src="/img/filecoin.png" alt="Filecoin">
+		<span>Filecoin</span>
+		</button>
+		<button class="crypto-option" data-crypto="aptos" data-name="Aptos">
+		<img src="/img/aptos.png" alt="Aptos">
+		<span>Aptos</span>
+		</button>
+		<button class="crypto-option" data-crypto="sui" data-name="Sui">
+		<img src="/img/sui.png" alt="Sui">
+		<span>Sui</span>
+		</button>
+		<button class="crypto-option" data-crypto="bittensor" data-name="Bittensor">
+		<img src="/img/bittensor.png" alt="Bittensor">
+		<span>Bittensor</span>
+		</button>
+		<button class="crypto-option" data-crypto="kaspa" data-name="Kaspa">
+		<img src="/img/kaspa.png" alt="Kaspa">
+		<span>Kaspa</span>
+		</button>
+		<button class="crypto-option" data-crypto="hyperliquid" data-name="Hyperliquid">
+		<img src="/img/hyperliquide.png" alt="Hyperliquid">
+		<span>Hyperliquid</span>
+		</button>
+		<button class="crypto-option" data-crypto="zcash" data-name="Zcash">
+		<img src="/img/zcash.png" alt="Zcash">
+		<span>Zcash</span>
+		</button>
+		<button class="crypto-option" data-crypto="bitcoincash" data-name="Bitcoin Cash">
+		<img src="/img/bitcoin cash.png" alt="Bitcoin Cash">
+		<span>Bitcoin Cash</span>
+		</button>
+		<button class="crypto-option" data-crypto="optimism" data-name="Optimism">
+		<img src="/img/optimisme.png" alt="Optimism">
+		<span>Optimism</span>
+		</button>
+		<button class="crypto-option" data-crypto="ethclassic" data-name="Ethereum Classic">
+		<img src="/img/ethclassic.png" alt="Ethereum Classic">
+		<span>Ethereum Classic</span>
+		</button>
+		<button class="crypto-option" data-crypto="dash" data-name="Dash">
+		<img src="/img/dash.png" alt="Dash">
+		<span>Dash</span>
+		</button>
+		<button class="crypto-option" data-crypto="algorand" data-name="Algorand">
+		<img src="/img/algorand.png" alt="Algorand">
+		<span>Algorand</span>
+		</button>
+		</div>
+		</div>
+    </div> 
+  </div>
+<script>
+(function() {
+    'use strict';
+    const cryptoGrid = document.getElementById('crypto-grid');
+    if (!cryptoGrid) return;
 
+    cryptoGrid.addEventListener('click', (e) => {
+        const option = e.target.closest('.crypto-option');
+        if (!option) return;
+
+        // 1. css update
+        document.querySelectorAll('.crypto-option').forEach(o => o.classList.remove('selected'));
+        option.classList.add('selected');
+
+        // 2. read data-crypto 
+        const crypto = option.dataset.crypto;   
+        if (crypto) {
+            window.location.href = crypto + '.html';   // jump to url
+        }
+    });
+})();
+</script>
+	<script src="/js/coin-chrome.js" data-header="off"></script>
 </body>
 </html>

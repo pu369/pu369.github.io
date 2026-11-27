@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Blockchain Explorers: What They Show and How to Read Them - pu369.com</title>
+	<meta name="description" content="How to read a block explorer: the four keys you look things up by, the difference between UTXO and account chains, and how an address string is built and checked.">
+	<meta name="keywords" content="block explorer, blockchain explorer, transaction id, txid, address lookup, block height, UTXO, nonce, gas fee, mempool, confirmation, base58check, bech32">
+	<link href="/css/main.css" rel="stylesheet">
+	<script src="/js/nav.js"></script>
+</head>
+<body>
+	<div class="page-title">
+		<h1>Blockchain Explorers</h1>
+		<p>What the lookup sites show, what they cannot show, and how an address string is built.</p>
+	</div>
+
+	<div class="row">
+
+		<div class="cell">
+			<div class="coin-info">
+				<h3>1. What an explorer is</h3>
+				<p>A blockchain holds a few hundred gigabytes of history. An explorer is a searchable index built on top of it, a website that talks to a node, reads the blocks, and turns them into pages you can read.</p>
+				<p>It is not the chain. It shows what a particular node was told, kept in a database the explorer team runs. Anyone with a node can build the same index, which is why several sites show the same transaction under the same number.</p>
+				<p><a href="/g2.html" rel="noopener">Check Coins Online</a> on this site lists the lookup sites used for each of the 27 coins.</p>
+				<h3>2. The four keys</h3>
+				<p>Address: the balance and the list of transfers in and out. Type one in and you see every coin that ever moved to it.</p>
+				<p>Transaction id, usually txid or txn hash: one transfer. It shows the inputs and outputs, the fee, and the block it landed in.</p>
+				<p>Block height or block hash: the container. Height counts up from the first block, so it also tells you roughly when.</p>
+				<p>Token contract address: on chains with smart contracts this points at the program, so the same box takes two very different kinds of input.</p>
+				<p>Nothing here carries a name. An explorer sees addresses and numbers. The step from an address to a person happens outside the chain, usually because somebody published an address, or an exchange linked it to an account during a legal request.</p>
+				<h3>3. Two ways to hold a balance</h3>
+				<p>Bitcoin keeps a pile of unspent outputs. There is no balance field, so spending means picking whole outputs, and leftover value comes back as change in a new output.</p>
+				<pre class="coin-code"><code># what your address holds: three outputs, in satoshis
+unspent = [500_000, 120_000, 40_000]
+print(sum(unspent), "satoshis available")
+
+spend, fee = 300_000, 1_500
+change = sum(unspent) - spend - fee
+print("pay", spend, "send fee", fee, "to a miner, keep", change, "as change")
+
+# output
+660000 satoshis available
+pay 300000 send fee 1500 to a miner, keep 358500 as change</code></pre>
+				<p>Ethereum keeps one number per address plus a nonce, a counter that stops a signed transaction being replayed.</p>
+				<pre class="coin-code"><code># one account row: a balance field and a nonce
+balance, nonce = 2_000_000_000_000_000_000, 7   # 2 ETH in wei
+
+balance -= 500_000_000_000_000_000               # 0.5 ETH out
+nonce += 1
+print(balance, "wei left, next nonce", nonce)
+
+gas, price = 21_000, 20_000_000_000              # 21000 gas at 20 gwei
+balance -= 400_000_000_000_000_000 + gas * price # send 0.4 ETH plus the fee
+print(balance, "wei after a second transfer")
+
+# output
+1500000000000000000 wei left, next nonce 8
+1099580000000000000 wei after a second transfer</code></pre>
+				<p>This is why the two kinds of chain look different on screen. A Bitcoin page lists inputs and outputs and shows some outputs as unspent. An Ethereum page shows one balance, one nonce, and gas used for every call.</p>
+				<h3>4. Reading the fields</h3>
+				<p><strong>Confirmations.</strong> How many blocks sit on top of the one holding your transaction. A new block has 1. More blocks behind it means more work needed to erase it.</p>
+				<p><strong>Mempool.</strong> Transactions waiting to be picked. A node sees a transaction as soon as a peer relays it, so it can appear here before any block exists. A hash that resolves in the mempool and nowhere else has not settled.</p>
+				<p><strong>Fee.</strong> On Bitcoin the fee is what the inputs carry above the outputs, and it goes to whoever mined the block. On Ethereum you pay for gas whether the call succeeds or not.</p>
+				<p><strong>Value.</strong> One bitcoin is 100 million satoshis. One ether is 10^18 wei. Explorers print the unit in the label, so read it before you move money.</p>
+				<h3>5. How an address string is built</h3>
+				<p>An address is a public key run through hashes, then written down in a readable alphabet. The alphabet carries a checksum, so one typo usually fails instead of sending coins nowhere.</p>
+				<p>The two Bitcoin forms below come from the same key. The legacy form hashes the uncompressed key, the nested form wraps a witness program. The key math is on <a href="/g3.html" rel="noopener">the secp256k1 page</a>.</p>
+				<pre class="coin-code"><code>import hashlib
+
+B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
+
+def b58encode(data):
+    num = int.from_bytes(data, 'big')
+    out = ''
+    while num:
+        num, rem = divmod(num, 58)
+        out = B58[rem] + out
+    return '1' * (len(data) - len(data.lstrip(b'\x00'))) + out
+
+def b58check(payload):
+    check = hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4]
+    return b58encode(payload + check)
+
+def hash160(data):
+    r = hashlib.new('ripemd160')
+    r.update(hashlib.sha256(data).digest())
+    return r.digest()
+
+# the uncompressed public key for 3*G, from the page on secp256k1
+pub = bytes.fromhex('04'
+    'f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9'
+    '388f7b0f632de8140fe337e62a37f3566500a99934c2231b6cb9fd7584b8e672')
+
+legacy = b58check(b'\x00' + hash160(pub))
+redeem = bytes.fromhex('0014') + hash160(bytes.fromhex(
+    '02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9'))
+nested = b58check(b'\x05' + hash160(redeem))
+
+print(legacy)
+print(nested)
+
+# output
+1NZUP3JAc9JkmbvmoTv7nVgZGtyJjirKV1
+3BM3eLQZbwubG3XwwxJmd9qxwMJn7yUTSn</code></pre>
+				<p>Bech32 is the newer form. The first characters name the network, and this encoder is checked against a vector published in BIP 173.</p>
+				<pre class="coin-code"><code>def convertbits(data, frombits, tobits, pad=True):
+    acc, bits, ret = 0, 0, []
+    for value in data:
+        acc = (acc &lt;&lt; frombits) | value
+        bits += frombits
+        while bits &gt;= tobits:
+            bits -= tobits
+            ret.append((acc &gt;&gt; bits) &amp; 31)
+    if pad and bits:
+        ret.append((acc &lt;&lt; (tobits - bits)) &amp; 31)
+    return ret
+
+def polymod(values):
+    gen = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3]
+    chk = 1
+    for v in values:
+        top = chk &gt;&gt; 25
+        chk = (chk &amp; 0x1ffffff) &lt;&lt; 5 ^ v
+        for i in range(5):
+            chk ^= gen[i] * ((top &gt;&gt; i) &amp; 1)
+    return chk
+
+def bech32(hrp, witver, prog):
+    charset = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l'
+    data = [witver] + convertbits(prog, 8, 5)
+    head = [ord(c) &gt;&gt; 5 for c in hrp] + [0] + [ord(c) &amp; 31 for c in hrp]
+    mod = polymod(head + data + [0] * 6) ^ 1
+    check = [(mod &gt;&gt; 5 * (5 - i)) &amp; 31 for i in range(6)]
+    return hrp + '1' + ''.join(charset[d] for d in data + check)
+
+# BIP 173 publishes this witness program and the address it must produce
+prog = bytes.fromhex('751e76e8199196d454941c45d1b3a323f1433bd6')
+want = 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4'
+print(bech32('bc', 0, prog))
+print(bech32('bc', 0, prog) == want)
+print(bech32('tb', 0, prog))
+
+# output
+bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4
+True
+tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx</code></pre>
+				<p>Same bytes, different prefix. Paste a testnet address into a mainnet wallet and the checksum rejects it. That rejection is the whole point of the trailing characters.</p>
+				<h3>6. What to watch for</h3>
+				<p>Two explorers can disagree about a transaction still in flight. A chain reorganization drops recent blocks and the index has to catch up.</p>
+				<p>Labels are claims. An exchange address marked with a name is one team's guess, not data on the chain.</p>
+				<p>Balance lag is real. Indexing a block takes time, so a page can show a stale number, and some explorers need your address added before they track it.</p>
+				<p>For anything you intend to rely on, query a node yourself, or compare two independent explorers. The data is public. Only the convenience belongs to the site.</p>
+				<h3>Reference</h3>
+				<ul class="coin-sites">
+					<li><a href="https://mempool.space" target="_blank" rel="noopener noreferrer">mempool.space</a> - the Bitcoin explorer this site links most</li>
+					<li><a href="https://blockstream.info" target="_blank" rel="noopener noreferrer">blockstream.info</a> - a second independent Bitcoin index</li>
+					<li><a href="https://en.bitcoin.it/wiki/Base58Check_encoding" target="_blank" rel="noopener noreferrer">Base58Check on the Bitcoin wiki</a> - the alphabet used by the older address forms</li>
+					<li><a href="https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki" target="_blank" rel="noopener noreferrer">BIP 173</a> - bech32, and the test vector above</li>
+					<li><a href="https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki" target="_blank" rel="noopener noreferrer">BIP 141</a> - SegWit, and what a witness program is</li>
+					<li><a href="https://github.com/ethereum/ercs/blob/master/ERCS/erc-55.md" target="_blank" rel="noopener noreferrer">ERC 55</a> - the mixed-case checksum used on Ethereum</li>
+					<li><a href="/g2.html">Check Coins Online</a> - lookup sites for all 27 coins</li>
+					<li><a href="/g3.html">Elliptic Curve Cryptography</a> - the key math behind an address</li>
+				</ul>
+			</div>
+		</div>
+
+	</div>
+	<script src="/js/coin-chrome.js" data-header="off"></script>
+</body>
+</html>

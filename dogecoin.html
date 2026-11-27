@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Dogecoin - pu369.com" />
+    <title>Dogecoin - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Dogecoin</h2>
+				<img src="/img/dogecoin.png" alt="Dogecoin">
+					<pre class="coin-code"><code>from libit import doge
+
+# Dogecoin wallet
+wallet = doge()
+
+print("address (D...):", wallet.addresses.legacy)
+print("private key:", wallet.private_key)</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Dogecoin started in December 2013 as a joke about cryptocurrency itself. Jackson Palmer, an Australian product designer working in Sydney, registered a domain one morning and posted a proposal for a currency built around the shiba inu picture people were already turning into memes. Billy Markus, a programmer in Portland, Oregon, saw the post and wrote the first software by copying the Litecoin code base, which was itself a modified version of Bitcoin. The two are credited as co founders. The goal was not a technical breakthrough but a mock of the self serious speculation around Bitcoin. Because the code came from Litecoin, Dogecoin inherited the scrypt mining algorithm, a block time of about one minute, and a hard cap of one hundred billion coins in the original release.</p>
+				<p>The detail that matters most to a beginner is where the inflation schedule came from, because nobody planned it. The 2013 cap implied that issuance would eventually stop, and the small community that formed within weeks argued about whether a currency meant for tipping should ever do that. In February 2014 the developers removed the ceiling, so Dogecoin has no maximum supply. Early blocks had also paid a randomized reward, and during 2014 the rules were simplified into a fixed reward of ten thousand coins per block. At roughly fourteen hundred and forty blocks a day that produces a little over five billion new coins every year, permanently. The effect is the opposite of a fixed cap: the yearly issuance never shrinks, and because the base keeps growing, the percentage of inflation each year gets smaller. Palmer left the project during 2014 and Markus later stepped back as well, which is why volunteer maintainers have carried the software ever since.</p>
+				<h3>History</h3>
+				<p>The chain went live within days of the December 2013 announcement, and the community soon turned it into a way of collecting money. A 2014 drive sent the Jamaican bobsled team to the Winter Olympics, a later campaign supported the country's cross country skiers, and a crowdfunding effort paid for a water project in Kenya. Those episodes established the pattern of small public donations the project still leans on. The other change in 2014 was structural. Dogecoin blocks can be mined at the same time as Litecoin blocks through merged mining, also called AuxPoW, which lets Litecoin miners secure Dogecoin without extra hashing power. Support arrived in the Dogecoin Core 1.8 series in late 2014 and became common practice through 2015, and it is why the network stayed secure during long stretches when mining it alone was unprofitable.</p>
+				<p>Later milestones were about staying alive rather than adding features. The Dogecoin Foundation, announced in 2014 and then quiet for years, was re established in August 2021 with a board drawn from long time contributors. In December 2021 it published a roadmap called the Trailmap, promising a redesigned website, a portable C library named Libdogecoin, a written protocol standard to stand in for the white paper the project never had, and an infrastructure tool called GigaWallet for developers adding Dogecoin payments to an app. Core work continued in the 1.14 branch, where maintenance releases updated bundled dependencies and closed denial of service weaknesses instead of changing consensus rules.</p>
+				<p>Nobody runs Dogecoin as a business. There is no token sale to draw on, no company payroll that controls the software, and no founder allocation of coins. Consensus decisions rest with the volunteers who commit to the public repository, and the foundation supports them by fundraising, hiring some contributors, and defending the trademarks and the dog imagery. The network is secured by proof of work miners, most of which are Litecoin pools producing both chains at once, so a change only happens if those operators adopt software that implements it.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The Python fragment on this page builds a Dogecoin key pair on your own machine and prints two values: a legacy address beginning with the letter D, and the private key that controls it. Only the address is meant to be shared. Copy it into the search box of a block explorer, for example the Dogecoin chain explorer or the Dogecoin section of a multi chain site, and the result page shows the confirmed total, anything still waiting for confirmation, and every payment the address has ever touched. Nothing about that view is private, so anyone who learns your address can watch it forever. An explorer reads the public ledger and never needs your keys, and a site that asks for them is not a legitimate explorer.</p>
+				<p>For holding coins the categories match every proof of work chain. Dogecoin Core is the full node program: it downloads and verifies the entire history itself, which means it trusts nobody else, at the cost of a large disk footprint and a long first sync. Desktop and mobile light wallets keep keys local but depend on remote servers for chain data. Browser extension wallets are convenient and are the ones most often copied by phishing pages. Hardware wallets hold the key on a separate device and only return signatures. An exchange account is custodial, meaning the exchange holds the coins while you hold a claim on them. The warning applies to all of them: the private key, or the seed phrase that generates it, gives complete control of the funds, so never type or paste it into any website.</p>
+				<h3>Check Dogecoin Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://dogechain.info" target="_blank" rel="noopener noreferrer">https://dogechain.info</a> - blocks, addresses and network stats</li>
+					<li><a href="https://blockchair.com/dogecoin" target="_blank" rel="noopener noreferrer">https://blockchair.com/dogecoin</a> - filterable chain data</li>
+					<li><a href="https://sochain.com/doge" target="_blank" rel="noopener noreferrer">https://sochain.com/doge</a> - balance history and unconfirmed checks</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://dogecoin.com/" target="_blank" rel="noopener noreferrer">Dogecoin official site</a></li>
+					<li><a href="https://dogecoin.com/wallets/" target="_blank" rel="noopener noreferrer">Dogecoin wallet overview</a></li>
+					<li><a href="https://github.com/dogecoin/dogecoin" target="_blank" rel="noopener noreferrer">Dogecoin Core source repository</a></li>
+					<li><a href="https://github.com/dogecoin/dogecoin/releases" target="_blank" rel="noopener noreferrer">Dogecoin Core release downloads</a></li>
+					<li><a href="https://dogechain.info/" target="_blank" rel="noopener noreferrer">DogeChain block explorer</a></li>
+					<li><a href="https://blockchair.com/dogecoin" target="_blank" rel="noopener noreferrer">Blockchair Dogecoin explorer</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

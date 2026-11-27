@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="XRP - pu369.com" />
+    <title>XRP - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>XRP</h2>
+				<img src="/img/xrp.png" alt="XRP">
+					<pre class="coin-code"><code>from xrpl.wallet import Wallet
+
+wallet = Wallet.create()
+print("seed: ", wallet.seed) #KEEP SECRET
+print("address: ", wallet.address)
+print("private_key: ", wallet.private_key)</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>The XRP Ledger grew out of the Ripple payment project. In 2004 Ryan Fugger published RipplePay, a system in which people extended credit to parties they trusted and settled debts along paths of trust instead of through a bank. Jed McCaleb and Arthur Britto began building a version of that idea with a native asset and a consensus process that did not require mining, and they were joined by David Schwartz, who became the long time lead architect of the software. Working with OpenCoin, the company that Chris Larsen helped start and that was later renamed Ripple Labs, the group released the first version of the ledger in June 2012 with a fixed supply of 100 billion XRP created at the beginning.</p>
+				<p>The design goal was narrow on purpose. The engineers wanted a settlement layer that clears value in a few seconds, charges a fee so small it does not matter, and does both without proof of work. The important distinction for a beginner is that the token and the ledger are not the same thing as the company. The ledger is open source software that anyone may run, and the official documentation states plainly that Ripple does not own or control it. Ripple employs engineers who contribute to the reference server and sells payment products, but network rules change only when independent node operators and validators adopt them. A nonprofit, the XRP Ledger Foundation, supports much of that independent infrastructure work today.</p>
+				<h3>History</h3>
+				<p>The ledger has evolved through a mechanism called amendments. Each release of the server software carries a list of candidate changes, validators vote on them, and a change activates only after more than 80 percent of the network supports it for two consecutive weeks. Additions over the years include escrow, payment channels, atomic swaps, a built in decentralized exchange, the Multi Purpose Token standard for issued assets, which activated on mainnet on October 1, 2025, and the Credentials feature for on chain compliance signals, which activated in September 2025. During the same period RippleX also moved forward on Hooks, which attach small programs to accounts, and on an EVM compatible sidechain reachable through a bridge.</p>
+				<p>The most consequential legal event in the project's history began on December 22, 2020, when the United States Securities and Exchange Commission charged Ripple Labs with selling XRP as an unregistered security. In July 2023 Judge Analisa Torres issued a split ruling: sales to institutional buyers counted as investment contracts, while XRP that flowed to retail buyers through exchange programs did not. A civil penalty was set in August 2024. Both sides appealed, then withdrew those appeals during 2025, which closed the case and left XRP with unusual written legal clarity in the United States.</p>
+				<p>Today the protocol moves through that amendment process and nothing else. The reference server, called rippled, is developed in the open by Ripple employees, the XRPL Foundation and independent contributors. The network does not pay validators from a treasury; the small transaction fee is destroyed rather than distributed, which is why there is no block reward. Ecosystem work is financed by Ripple's commercial business and by the foundation's programs. In 2017 Ripple moved a large share of the XRP it held into escrow contracts on the ledger itself, with a fixed monthly release, a design choice meant to make future supply changes transparent.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The Python snippet on this page uses the xrpl py library to create a wallet, and it prints three things: a family seed that begins with the letter s, an account address that begins with the letter r, and a hexadecimal private key. Any one of those three lets a person move the money, so treat all of them as secrets. To check a balance safely, copy only the address, the string that starts with r, into the search box of a block explorer. The XRP Ledger block explorer run by the foundation is the most direct option, and Bithomp and XRPScan are widely used independent alternatives. The result page shows the balance, how much of it is locked as reserve, the account sequence number, and the complete transaction history.</p>
+				<p>For custody you have the usual categories: run a rippled full node to verify every block yourself, use a mobile or browser extension wallet for daily spending, keep longer term holdings on a hardware wallet, or use exchange custody and no longer hold the keys. Two details cause most beginner losses on this chain. First, many exchanges publish one shared deposit address and ask you to include a destination tag, a short number that identifies which customer the money belongs to. Send without the tag, or with the wrong one, and your payment lands in the exchange omnibus account and may not be credited. Second, the ledger enforces a reserve. Current documentation lists a base reserve of one XRP per account plus an owner reserve of 0.2 XRP for each object the account creates, such as a trust line, an offer, or an escrow. Those coins stay locked until you delete the objects. Your private key or seed phrase controls the funds completely, and you should never paste it into a website, an app, or a support chat.</p>
+				<h3>Check XRP Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://livenet.xrpl.org" target="_blank" rel="noopener noreferrer">https://livenet.xrpl.org</a> - the official explorer for accounts and payments</li>
+					<li><a href="https://bithomp.com" target="_blank" rel="noopener noreferrer">https://bithomp.com</a> - accounts, tokens and payment history</li>
+					<li><a href="https://xrpscan.com" target="_blank" rel="noopener noreferrer">https://xrpscan.com</a> - accounts, payments and node stats</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://xrpl.org" target="_blank" rel="noopener noreferrer">Official website and documentation</a></li>
+					<li><a href="https://xrpl.org/docs/concepts/accounts/reserves" target="_blank" rel="noopener noreferrer">Account reserves documentation</a></li>
+					<li><a href="https://livenet.xrpl.org" target="_blank" rel="noopener noreferrer">XRP Ledger block explorer</a></li>
+					<li><a href="https://bithomp.com" target="_blank" rel="noopener noreferrer">Bithomp explorer</a></li>
+					<li><a href="https://xrpscan.com" target="_blank" rel="noopener noreferrer">XRPScan explorer and amendment tracker</a></li>
+					<li><a href="https://github.com/XRPLF/rippled" target="_blank" rel="noopener noreferrer">rippled reference server source code</a></li>
+					<li><a href="https://ripple.com" target="_blank" rel="noopener noreferrer">Ripple, the company</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

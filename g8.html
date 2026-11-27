@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Proof of Work: Difficulty, Retargeting and the Subsidy - pu369.com</title>
+	<meta name="description" content="The arithmetic behind Bitcoin mining: the eighty byte header and the target it must hash under, what a difficulty number really measures, the 2016 block retarget and its four times clamp, and how halving a reward by shifting it adds up to just under 21 million coins.">
+	<meta name="keywords" content="proof of work, difficulty, nBits, target, double sha256, nonce, block header, retarget, difficulty adjustment, hashrate, subsidy, halving, 21 million, satoshi, security budget, mining">
+	<link href="/css/main.css" rel="stylesheet">
+	<script src="/js/nav.js"></script>
+</head>
+<body>
+	<div class="page-title">
+		<h1>Proof of Work</h1>
+		<p>The arithmetic of difficulty, retargeting and the block subsidy.</p>
+	</div>
+
+	<div class="row">
+
+		<div class="cell">
+			<div class="coin-info">
+				<h3>1. The puzzle, in one paragraph</h3>
+				<p>A miner is looking for a number that makes a block header hash below a target. The header is eighty bytes: a version, the previous block's hash, the root of this block's transactions, a timestamp, the target written as nBits, and a nonce. The nonce is the only field the miner controls.</p>
+				<p>Hash the header twice with SHA256, read the answer as a 256 bit integer, compare it to the target. Too high, discard and add one to the nonce. Low enough, stop and broadcast. Nothing about that hash is clever, which is the whole reason the check is cheap and the search is not.</p>
+				<h3>2. A target is just a number</h3>
+				<p>The nBits field is a compressed float: three bytes of mantissa and a byte saying how many to shift. Here it is unpacked, and then mined against.</p>
+				<pre class="coin-code"><code>import hashlib
+
+POW_LIMIT = 0x00000000FFFF0000000000000000000000000000000000000000000000000000000
+
+
+def compact(nbits):
+    exp, mant = nbits &gt;&gt; 24, nbits &amp; 0x7fffff
+    return mant * 256 ** (exp - 3) if exp &gt; 3 else mant &gt;&gt; (8 * (3 - exp))
+
+
+target = compact(0x1d00ffff)
+print('the genesis nBits field unpacks to')
+print('%064x' % target)
+print('so a hash must land under it, one successful try in', 2 ** 256 // target)
+
+# search a target 131072 times easier, or no laptop would finish the loop
+toy = target * 131072
+prev = hashlib.sha256(b'an invented previous block').digest()
+root = hashlib.sha256(b'an invented merkle root').digest()
+stamp = 1730000000
+
+
+def header(nonce):
+    return (b'\x01\x00\x00\x00' + prev + root + stamp.to_bytes(4, 'little')
+            + (0x1d00ffff).to_bytes(4, 'little') + nonce.to_bytes(4, 'little'))
+
+
+tries = 0
+while int.from_bytes(hashlib.sha256(
+        hashlib.sha256(header(tries)).digest()).digest(), 'big') &gt;= toy:
+    tries += 1
+
+print('expected', 2 ** 256 // toy, 'tries on average, this one needed', tries)
+print('nonce', tries, 'gives')
+print('%064x' % int.from_bytes(
+    hashlib.sha256(hashlib.sha256(header(tries)).digest()).digest(), 'big'))
+print('and checking that block costs 2 sha256 calls, whatever the search cost')
+
+# output
+the genesis nBits field unpacks to
+00000000ffff0000000000000000000000000000000000000000000000000000
+so a hash must land under it, one successful try in 4295032833
+expected 32768 tries on average, this one needed 81797
+nonce 81797 gives
+0001d18f186f096dfac8147658843e64ab59725155dde51b6f637c54f9bd4423
+and checking that block costs 2 sha256 calls, whatever the search cost</code></pre>
+				<p>Difficulty is that target stated as a ratio, so it counts tries rather than machines. The gap between the 32,768 tries the loop should have needed and the 81,797 it took is ordinary, and the same spread is why a chain averaging ten minutes per block still gives you two blocks in one minute and then forty quiet ones.</p>
+				<h3>3. Every 2016 blocks</h3>
+				<p>The target is rebuilt two thousand and sixteen blocks at a time by measuring how long those blocks actually took and scaling. That measurement is the only thing standing between the chain and a hashrate that arrives or leaves overnight.</p>
+				<pre class="coin-code"><code>PERIOD = 2016 * 600      # two weeks of ten minute blocks, the target to hit
+
+
+def retarget(old, hours):
+    factor = hours * 3600 / PERIOD
+    factor = min(max(factor, 0.25), 4)
+    return old / factor  # difficulty moves the other way from target
+
+
+print('one retarget can move difficulty at most 4x up or 4x down')
+for hours in (336, 168, 24, 672, 2688):
+    new = retarget(1.0, hours)
+    label = 'a %4d hour span = %5d blocks at ten minutes' % (hours, hours * 6)
+    print(label, '-&gt; x%.2f' % new)
+
+DIFF = 134_823_837_323_272    # mainnet difficulty, 2026-11-25
+NETWORK = 1.038e21            # hashes per second, same day
+EXPECTED = 2 ** 32 * DIFF     # hashes per block at this difficulty
+
+print()
+print('difficulty times 2 to the 32 is the work one block asks for:')
+print('%.3e' % EXPECTED, 'hashes')
+print(('at %.3e' % NETWORK + ' hash/s the chain needs').ljust(38),
+      round(EXPECTED / NETWORK, 1), 'seconds per block')
+for name, rate in (('a 100 TH/s home rig', 1.0e14), ('a 5 TH/s miner', 5.0e12)):
+    print(name.ljust(38), round(EXPECTED / rate / 31557600, 1), 'years per block')
+
+# output
+one retarget can move difficulty at most 4x up or 4x down
+a  336 hour span =  2016 blocks at ten minutes -&gt; x1.00
+a  168 hour span =  1008 blocks at ten minutes -&gt; x2.00
+a   24 hour span =   144 blocks at ten minutes -&gt; x4.00
+a  672 hour span =  4032 blocks at ten minutes -&gt; x0.50
+a 2688 hour span = 16128 blocks at ten minutes -&gt; x0.25
+
+difficulty times 2 to the 32 is the work one block asks for:
+5.791e+23 hashes
+at 1.038e+21 hash/s the chain needs    557.9 seconds per block
+a 100 TH/s home rig                    183.5 years per block
+a 5 TH/s miner                         3669.9 years per block</code></pre>
+				<p>The clamp is the part to notice. One adjustment may move difficulty by at most four times, so a network that loses ninety percent of its hashing power keeps producing slow blocks for two weeks before the target catches up, and the reverse case punishes a sudden arrival just as gently. Today's difficulty is a lagging estimate of a fleet nobody is counting.</p>
+				<h3>4. What mining pays</h3>
+				<p>The reward is not a constant and not a curve either. It is one integer, shifted right by one every two hundred and ten thousand blocks.</p>
+				<pre class="coin-code"><code>HALVE = 210_000
+START = 50 * 10 ** 8          # satoshis, and every later era is a shift of it
+
+
+def subsidy(height):
+    return START &gt;&gt; (height // HALVE)
+
+
+for height in (0, 209_999, 210_000, 840_000, 977_490, 1_050_000):
+    print(('block %7d' % height).ljust(17), subsidy(height) / 10 ** 8, 'BTC')
+
+print()
+total, era = 0, 0
+while subsidy(era * HALVE):
+    total += subsidy(era * HALVE) * HALVE
+    era += 1
+
+last = era * HALVE - 1
+print(era, 'eras of 210000 blocks; the last one that pays ends at block', last)
+print('issuance adds up to', total / 10 ** 8, 'BTC')
+print('short of the 21 million headline by', round(21_000_000 - total / 10 ** 8, 4))
+print('at ten minute blocks block', last, 'is reached around year',
+      int(1970 + (1231006505 + last * 600) / 31557600))
+print()
+now = subsidy(977_490)
+print('today a block pays', now / 10 ** 8, 'BTC plus its fees')
+print('at ten minute blocks that is', now * 144 * 365 / 10 ** 8, 'BTC a year')
+
+# output
+block       0     50.0 BTC
+block  209999     50.0 BTC
+block  210000     25.0 BTC
+block  840000     3.125 BTC
+block  977490     3.125 BTC
+block 1050000     1.5625 BTC
+
+33 eras of 210000 blocks; the last one that pays ends at block 6929999
+issuance adds up to 20999999.9769 BTC
+short of the 21 million headline by 0.0231
+at ten minute blocks block 6929999 is reached around year 2140
+
+today a block pays 3.125 BTC plus its fees
+at ten minute blocks that is 164250.0 BTC a year</code></pre>
+				<p>No field in the code says twenty one million. That figure falls out of fifty, a shift, and the fact that shifting an integer far enough reaches zero. Fees are the part that never halves, and they are the reason the schedule is watched rather than trusted: at some point the subsidy stops being most of what a miner earns, and the fee market has to carry the security of the chain on its own.</p>
+				<h3>5. What these numbers cannot tell you</h3>
+				<p>Hashrate is inferred from difficulty and block counts, never measured, so every chart of it is an estimate wearing a line. The puzzle has no memory either: the hundred billionth try is no closer than the first, which is why mining is bought as a share of a pool and not attempted alone.</p>
+				<p>And work proves cost, never intent. A valid header says somebody spent electricity, not that they want the chain to survive, which is the argument for keeping the subsidy shrinking and the fees visible instead.</p>
+				<h3>Reference</h3>
+				<ul class="coin-sites">
+					<li><a href="https://en.bitcoin.it/wiki/Difficulty" target="_blank" rel="noopener noreferrer">the ratio, and the 2016 block window</a></li>
+					<li><a href="https://en.bitcoin.it/wiki/Target" target="_blank" rel="noopener noreferrer">nBits and how it unpacks</a></li>
+					<li><a href="https://en.bitcoin.it/wiki/Block" target="_blank" rel="noopener noreferrer">the eighty byte header</a></li>
+					<li><a href="https://en.bitcoin.it/wiki/Proof_of_work" target="_blank" rel="noopener noreferrer">the rule as the wiki states it</a></li>
+					<li><a href="https://mempool.space/mining" target="_blank" rel="noopener noreferrer">live difficulty and hashrate</a></li>
+					<li><a href="https://mempool.space/graphs/mining/hashrate-difficulty" target="_blank" rel="noopener noreferrer">the two curves, side by side</a></li>
+					<li><a href="/g7.html" rel="noopener">the transactions whose fees are the other half</a></li>
+					<li><a href="/g4.html" rel="noopener">reading a block on an explorer</a></li>
+					<li><a href="/bitcoin.html" rel="noopener">the code that checks a header</a></li>
+				</ul>
+			</div>
+		</div>
+
+	</div>
+	<script src="/js/coin-chrome.js" data-header="off"></script>
+</body>
+</html>

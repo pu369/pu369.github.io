@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Ethereum - pu369.com" />
+    <title>Ethereum - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Ethereum</h2>
+				<img src="/img/ethereum.png" alt="Ethereum">
+					<pre class="coin-code"><code>from eth_account import Account
+
+account =Account.create()
+
+print(account.address)
+
+print(account.key.hex())</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Ethereum is a programmable blockchain. Instead of only tracking who paid whom, it runs small programs called smart contracts, and the storage and computation those programs use are paid for with a metering unit called gas. The idea was published in a whitepaper in late 2013 by Vitalik Buterin, who argued that a general purpose virtual machine on a shared ledger would let developers build applications the network operators never anticipated. A public online funding sale in the summer of 2014 paid for the first implementations, and the network went live on 30 July 2015 with a release called Frontier. Its native currency, ether (ETH), pays for every computation, so an account balance is not just savings but the fuel tank for anything the account wants to do.</p>
+				<p>What separates the design from a payment chain is the account model and the Ethereum Virtual Machine. State is stored in a single global map keyed by 20 byte addresses that begin with 0x, and any address can be either a wallet controlled by a private key or a contract controlled by its own code. Because every full node re-executes every transaction, the network rations work through gas prices and a block gas limit rather than letting anyone consume unlimited computation. Rule changes go through the Ethereum Improvement Proposal (EIP) process: a draft is written up, reviewed in the open, implemented by several independent client teams, and then bundled into a scheduled network upgrade that node operators choose to run.</p>
+				<h3>History</h3>
+				<p>The defining early crisis was The DAO. In April 2016 a volunteer-run investment fund written in Solidity began accepting deposits, and by May it held close to one seventh of all ETH then in circulation. On 17 June 2016 an attacker repeatedly called back into an unfinished function and drained roughly 3.6 million ETH, about 5% of the supply at the time, and the community split over what to do next. An informal vote of token holders leaned heavily toward rewriting the ledger to return the funds, and a hard fork activated at block 1,920,000 on 20 July 2016 moved the DAO money. Miners and users who refused to accept a rolled-back history kept the original chain, renamed Ethereum Classic, so two chains descend from the same 2015 launch and both still run today.</p>
+				<p>For its first seven years Ethereum secured itself with proof-of-work mining, and its upgrade calendar records two slow problems: block space and consensus. Early forks repriced operations after denial-of-service attacks in 2016, and several later releases only delayed a built-in difficulty bomb that ramps mining difficulty to push the network toward staking. A separate chain, the Beacon Chain, started on 1 December 2020 to coordinate proof-of-stake validators, and on 15 September 2022 it was joined to the main chain in an event called The Merge, which ended mining. Staked ETH became withdrawable in 2023, and the March 2024 Dencun upgrade introduced blob-carrying transactions under EIP-4844, a deliberately cheap data lane built for layer-2 rollups.</p>
+				<p>By 2021 success had become a scaling problem. When NFT mints and arbitrage bots crowded the same block space, fees rose to levels that priced out ordinary users, and the community settled on a roadmap where rollups handle everyday activity and Ethereum stays the settlement and data availability layer they all inherit security from. In the same year, the London fork on 5 August 2021 at block 12,965,000 made a base portion of every transaction fee burn instead of paying it to miners, tying issuance to usage. Later upgrades kept raising how much rollup data Ethereum can carry, including peer data availability sampling in a late-2025 release. Work is spread across independent client teams, researchers and the Ethereum Foundation, which funds open protocol work through its Ecosystem Support Program, and no single party can force a change on the network.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The code on this page calls Account.create(), which generates a brand new random private key on your own machine and prints two values derived from it: the public address you can share (0x plus 40 hex characters) and the private key itself (0x plus 64 hex characters). Nothing is written to the blockchain by running it, and the account effectively exists on chain only once something is sent to that address, so a fresh key always shows a zero balance. That is the expected result, not an error, and running the snippet again gives a completely different address because a new key is generated each time.</p>
+				<p>To check a balance, the beginner path is read-only and safe: copy only the public address into a block explorer such as Etherscan or the open-source Blockscout, or paste it into a wallet as a watch-only account, and you will see ether, tokens and transaction history without revealing anything secret. Fees on mainnet must be paid in ETH, and activity that happens on a layer-2 chain such as Arbitrum or OP Mainnet lives in that network's own state, so a mainnet balance and a rollup balance are two different numbers and moving between them means using a bridge. One rule outranks all the others: the private key, or the seed phrase that derives it, gives complete control of the funds, so never paste either into a website, a chat window, or an email to anyone claiming to be support, because any page that asks for it is taking your money.</p>
+				<h3>Check Ethereum Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://etherscan.io" target="_blank" rel="noopener noreferrer">https://etherscan.io</a> - the main address and token tracker</li>
+					<li><a href="https://eth.blockscout.com" target="_blank" rel="noopener noreferrer">https://eth.blockscout.com</a> - open source explorer with a public API</li>
+					<li><a href="https://beaconcha.in" target="_blank" rel="noopener noreferrer">https://beaconcha.in</a> - validators and staking deposits</li>
+					<li><a href="https://blockchair.com/ethereum" target="_blank" rel="noopener noreferrer">https://blockchair.com/ethereum</a> - multichain search with export tables</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://ethereum.org" target="_blank" rel="noopener noreferrer">Ethereum.org, the official learn and build hub</a></li>
+					<li><a href="https://ethereum.org/roadmap/" target="_blank" rel="noopener noreferrer">Ethereum roadmap</a></li>
+					<li><a href="https://ethereum.org/en/eips/" target="_blank" rel="noopener noreferrer">Introduction to EIPs (Ethereum docs)</a></li>
+					<li><a href="https://eips.ethereum.org/" target="_blank" rel="noopener noreferrer">Ethereum Improvement Proposals site</a></li>
+					<li><a href="https://etherscan.io" target="_blank" rel="noopener noreferrer">Etherscan block explorer</a></li>
+					<li><a href="https://eth.blockscout.com" target="_blank" rel="noopener noreferrer">Blockscout explorer for Ethereum</a></li>
+					<li><a href="https://beaconcha.in" target="_blank" rel="noopener noreferrer">Beaconcha.in staking and consensus explorer</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

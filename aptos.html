@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Aptos - pu369.com" />
+    <title>Aptos - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Aptos</h2>
+				<img src="/img/aptos.png" alt="Aptos">
+					<pre class="coin-code"><code>from bip_utils import (
+    Bip39MnemonicGenerator, Bip39WordsNum, Bip39SeedGenerator,
+    Bip44, Bip44Coins, Bip44Changes,
+    FilSecp256k1AddrEncoder
+)
+
+# 1. Generate a 12-word BIP39 mnemonic
+mnemonic = Bip39MnemonicGenerator().FromWordsNumber(Bip39WordsNum.WORDS_NUM_12)
+print("mnemonic:", mnemonic)
+
+# 2. mnemonic -&gt; seed
+seed_bytes = Bip39SeedGenerator(mnemonic).Generate()
+
+# 3. Derive the Filecoin BIP44 path: m/44'/461'/0'/0/0
+bip44_ctx = Bip44.FromSeed(seed_bytes, Bip44Coins.FILECOIN)
+addr_ctx = (
+    bip44_ctx.Purpose()
+    .Coin()
+    .Account(0)
+    .Change(Bip44Changes.CHAIN_EXT)
+    .AddressIndex(0)
+)
+
+# 4. Private key and public key
+private_key = addr_ctx.PrivateKey().Raw().ToHex()
+public_key = addr_ctx.PublicKey().RawCompressed().ToBytes()
+
+# 5. Encode the Filecoin f1 address with bip_utils
+address = FilSecp256k1AddrEncoder.EncodeKey(public_key)
+
+print("private_key (hex):", private_key)
+print("public_key (hex):", public_key.hex())
+print("Filecoin address (f1):", address)</code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Aptos is the second chain to come out of Meta's abandoned payments project, and the shared ancestry has to be understood before the chain itself makes sense. Meta announced Libra in 2019 and, after sustained regulatory opposition, relaunched the effort as Diem with a much smaller scope. The association behind it never got what it needed to run a public currency; in early 2022 it sold the intellectual property to a bank holding company and returned capital to members, so the network never launched. What survived was open. Move, the language written for it, had been published, along with research on a HotStuff derived consensus and on parallel execution. Two unrelated groups of former Diem engineers, at two startups, took that material and made different bets. One rebuilt the data model around owned objects, the other kept the familiar account model. That is why there are two Move chains with different addresses and different companies behind them.</p>
+				<p>Aptos is the second of those bets. The project began in 2021 at Aptos Labs, a company founded by engineers who had worked on Diem, and it raised venture financing from institutional investors. Its goal was a general purpose layer one built for continuous change, on the reasoning that the pieces the Diem team produced were sound and that what failed was the consortium and the payments product wrapped around them. Rather than keep negotiating with regulators, the team ran the same class of software as its own network. The practical difference from Sui is conceptual: on Aptos an address names an account, that account holds a balance, and code lives in modules published at addresses, which is closer to what Ethereum users expect. The team also worked on key rotation and account recovery, arguing that a chain meant for payments has to forgive a leaked key somehow.</p>
+				<h3>History</h3>
+				<p>Aptos moved faster than its sibling. A development network opened in March 2022, a series of incentivized testnets followed through the year with public reports when one of them stalled, and the mainnet opened in October 2022 under the label Aptos Autumn. Shortly after launch the Aptos Foundation distributed roughly twenty million APT to about one hundred and ten thousand early testnet participants, one of the first large tester reward programs. It was announced in advance and claimed through official pages, a pattern that copycat claim sites imitated within hours.</p>
+				<p>The parts of the system worth naming are the ones that explain the performance claims. AptosBFT, the consensus implementation, descends from the DiemBFT line and from HotStuff research, and a second version of it reduced confirmation latency after deployment. Block STM, the execution engine, runs many transactions in parallel and re executes only the ones that collide, which is where the throughput comes from. Feature work has included an on chain object model, a digital asset framework for tokens and non fungible assets, changes to how fees are priced when the chain is busy, and a steady stream of storage and cryptography work visible mostly as commits.</p>
+				<p>Governance and funding are split between a nonprofit and a company. The Aptos Foundation is the public steward: it runs grant programs, hackathons and developer events, and it administered the testnet rewards. Aptos Labs employs most core contributors and maintains the open source repository that defines the protocol. APT pays fees and is staked to validators, which secure the network under proof of stake, and staked holders take part in on chain governance that decides upgrades and parameters such as staking rewards. Unlike a chain with a fixed supply cap, the relevant question is not when issuance ends but who votes on the parameters, in practice validators and large stakers.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The snippet on this page derives a key pair from a recovery phrase with a standard derivation path and prints two values: an address beginning with 0x, and the private key as hex. An address is effectively the name of an account, and an account must exist on chain before it can hold anything, so a fresh address may show as unknown in an explorer until funds arrive. To check a balance, paste the address into the explorer and open the account page, which lists the APT balance, the coins and digital assets held there, the sequence number that counts sent transactions, the authentication key that proves ownership, and the full transaction history. That page is not restricted. It is what every other node sees, so an address you hand to a stranger is an address a stranger can watch.</p>
+				<p>For holding coins the categories are the ones familiar from any account based chain. You can run a full node and use the command line client, which creates accounts locally and queries the same interface the explorer uses. Browser extension wallets and mobile wallets, including the extension published by the team behind the chain, keep keys on your device and sign for web applications. Hardware wallets approve each transaction on a separate screen, which matters on a chain where one signature can also publish code or move a large stake. Custodial accounts on an exchange show that exchange's bookkeeping rather than a state you control. The standard caution applies: whoever holds the private key or the recovery phrase can move everything the account owns, so never type or paste either into a website, and assume any page asking for them is fraudulent.</p>
+				<h3>Check Aptos Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://explorer.aptoslabs.com" target="_blank" rel="noopener noreferrer">https://explorer.aptoslabs.com</a> - the official explorer for accounts and transactions</li>
+					<li><a href="https://aptoscan.com" target="_blank" rel="noopener noreferrer">https://aptoscan.com</a> - independent explorer with token balances</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://aptos.dev/" target="_blank" rel="noopener noreferrer">Aptos developer documentation</a></li>
+					<li><a href="https://explorer.aptoslabs.com/" target="_blank" rel="noopener noreferrer">Official Aptos explorer</a></li>
+					<li><a href="https://github.com/aptos-labs/aptos-core" target="_blank" rel="noopener noreferrer">Aptos core source repository</a></li>
+					<li><a href="https://github.com/aptos-labs/aptos-core/blob/main/aptos-move/framework/aptos-framework" target="_blank" rel="noopener noreferrer">Aptos framework Move modules source</a></li>
+					<li><a href="https://www.aptosfoundation.org/" target="_blank" rel="noopener noreferrer">Aptos Foundation</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>

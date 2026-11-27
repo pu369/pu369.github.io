@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Static Site on GitHub Pages: Publish, Domain, HTTPS, Git - pu369.com</title>
+	<meta name="description" content="Publish a static website on GitHub Pages, point a top-level domain at it, turn on HTTPS, and update it with git. Short steps, shown as commands.">
+	<meta name="keywords" content="GitHub Pages, static website, custom domain, DNS, A record, CNAME, HTTPS, Enforce HTTPS, git push, deployment">
+	<link href="/css/main.css" rel="stylesheet">
+	<script src="/js/nav.js"></script>
+</head>
+<body>
+<div class="page-title">
+    <h1>A Static Site on GitHub Pages</h1>
+    <p>Publish it, bind a domain, turn on HTTPS, push updates.</p>
+  </div>
+
+  <div class="row">
+
+    <div class="cell">
+			<div class="coin-info">
+				<h3>1. Publish</h3>
+				<p>Public repository. Plain HTML needs no build step.</p>
+				<pre class="coin-code"><code>your-username.github.io/     # this exact name, or you land under /repo-name/
+    index.html               # your home page
+    404.html                 # optional, picked up automatically
+    .nojekyll                # empty file, protects names starting with . or _
+    css/  js/  img/</code></pre>
+				<pre class="coin-code"><code>Settings &gt; Pages
+    Source:   Deploy from a branch
+    Branch:   master  /  /(root)        [ Save ]
+
+~1 minute later:  "Your site is live at https://your-username.github.io/"</code></pre>
+
+				<h3>2. Bind a domain</h3>
+				<p>Two places to edit: GitHub, then your registrar.</p>
+				<pre class="coin-code"><code># 1. GitHub &gt; Settings &gt; Pages &gt; Custom domain &gt; example.com &gt; Save
+#    GitHub commits a CNAME file to your branch. Keep it in git.
+
+# 2. Registrar DNS. Delete the default @ record first, then add:
+A     @      185.199.108.153
+A     @      185.199.109.153
+A     @      185.199.110.153
+A     @      185.199.111.153
+AAAA  @      2606:50c0:8000::153     # IPv6, optional
+AAAA  @      2606:50c0:8001::153
+AAAA  @      2606:50c0:8002::153
+AAAA  @      2606:50c0:8003::153
+CNAME www    your-username.github.io
+
+# 3. Check. Allow minutes to hours for DNS to spread.
+$ dig example.com +noall +answer -t A</code></pre>
+				<p>Registrar offers ALIAS or ANAME? Point the apex at <em>your-username.github.io</em> instead. It survives a GitHub IP change.</p>
+				<p>Never use a wildcard such as <em>*.example.com</em>. It invites domain takeover.</p>
+
+				<h3>3. Turn on HTTPS</h3>
+				<p>GitHub issues and renews the certificate itself. Nothing to buy or upload.</p>
+				<pre class="coin-code"><code>Settings &gt; Pages
+    [x] Enforce HTTPS     # http:// then redirects to https://</code></pre>
+				<p>Checkbox greyed out? DNS only started working recently. GitHub can hold it back for 24 hours.</p>
+				<p>No certificate at all? Then the domain does not resolve yet, or <strong>Custom domain</strong> has a typo. No <em>http://</em>, no trailing slash.</p>
+
+				<h3>4. Update with git</h3>
+				<p>Add an SSH key to your account first. GitHub removed password pushes in 2021.</p>
+				<pre class="coin-code"><code>$ git clone git@github.com:your-username/your-username.github.io.git
+$ cd your-username.github.io
+
+# edit files, then every time:
+$ git pull
+$ git add .
+$ git commit -m "Add the guide page"
+$ git push                    # starts the deploy, about 1 minute
+
+# habits that save mess:
+$ git status                  # before you commit
+$ git log --oneline           # after you push</code></pre>
+				<p>Reload with Ctrl+F5. The browser will cheerfully show you the old page.</p>
+				<p>One-line fix? Skip the terminal and hit the pencil icon in the web editor.</p>
+
+				<h3>Reference</h3>
+				<ul class="coin-sites">
+					<li><a href="https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site" target="_blank" rel="noopener noreferrer">GitHub: managing a custom domain</a></li>
+					<li><a href="https://git-scm.com/book/en/v2" target="_blank" rel="noopener noreferrer">The Pro Git book, free</a></li>
+				</ul>
+			</div>
+    </div>
+
+  </div>
+	<script src="/js/coin-chrome.js" data-header="off"></script>
+</body>
+</html>

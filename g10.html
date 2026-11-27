@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Reading an ERC-20 Call: Selectors, Calldata and Event Logs - pu369.com</title>
+	<meta name="description" content="How to read the input field of a token transaction with no library and no node: Keccak-256 written out in plain Python, the four byte function selector, how an address and an amount are packed into words, why decimals never appear in the bytes, and what an approval leaves behind in the logs.">
+	<meta name="keywords" content="ERC-20, function selector, calldata, keccak256, Solidity ABI, transfer, approve, allowance, uint256, decimals, EIP-55, checksum address, event log, topic0, Transfer event, contract call">
+	<link href="/css/main.css" rel="stylesheet">
+	<script src="/js/nav.js"></script>
+</head>
+<body>
+	<div class="page-title">
+		<h1>Reading an ERC-20 Call</h1>
+		<p>What the bytes of a token transaction say, with no library and no node.</p>
+	</div>
+
+	<div class="row">
+
+		<div class="cell">
+			<div class="coin-info">
+				<h3>1. A call is a run of bytes</h3>
+				<p>A transaction that calls a contract carries no function name. One field, input, holds an opaque run of bytes, and the chain knows nothing of it beyond what the contract's code chooses to see. This page is about reading that field.</p>
+				<h3>2. Four bytes of a hash</h3>
+				<p>The first four bytes name the function, and they are a slice of Keccak-256, so here that hash is written out in plain Python instead of imported.</p>
+				<pre class="coin-code"><code>RC = [0x0000000000000001, 0x0000000000008082, 0x800000000000808A, 0x8000000080008000,
+      0x000000000000808B, 0x0000000080000001, 0x8000000080008081, 0x8000000000008009,
+      0x000000000000008A, 0x0000000000000088, 0x0000000080008009, 0x000000008000000A,
+      0x000000008000808B, 0x800000000000008B, 0x8000000000008089, 0x8000000000008003,
+      0x8000000000008002, 0x8000000000000080, 0x000000000000800A, 0x800000008000000A,
+      0x8000000080008081, 0x8000000000008080, 0x0000000080000001, 0x8000000080008008]
+RHO = [[0, 36, 3, 41, 18], [1, 44, 10, 45, 2], [62, 6, 43, 15, 61],
+       [28, 55, 25, 21, 56], [27, 20, 39, 8, 14]]
+MASK = (1 &lt;&lt; 64) - 1
+
+
+def rol(v, n):
+    n %= 64
+    return v if n == 0 else ((v &lt;&lt; n) | (v &gt;&gt; (64 - n))) &amp; MASK
+
+
+def keccak_f(A):
+    for rnd in range(24):
+        c = [A[x][0] ^ A[x][1] ^ A[x][2] ^ A[x][3] ^ A[x][4] for x in range(5)]
+        d = [c[(x + 4) % 5] ^ rol(c[(x + 1) % 5], 1) for x in range(5)]
+        for x in range(5):
+            for y in range(5):
+                A[x][y] ^= d[x]
+        B = [[0] * 5 for _ in range(5)]
+        for x in range(5):
+            for y in range(5):
+                B[y][(2 * x + 3 * y) % 5] = rol(A[x][y], RHO[x][y])
+        for x in range(5):
+            for y in range(5):
+                A[x][y] = B[x][y] ^ ((~B[(x + 1) % 5][y] &amp; MASK) &amp; B[(x + 2) % 5][y])
+        A[0][0] ^= RC[rnd]
+
+
+def keccak256(data, rate=136):
+    pad = bytearray(data) + b'\x01'
+    while len(pad) % rate:
+        pad.append(0)
+    pad[-1] |= 0x80
+    A = [[0] * 5 for _ in range(5)]
+    for off in range(0, len(pad), rate):
+        blk = pad[off:off + rate]
+        for i in range(rate // 8):
+            A[i % 5][i // 5] ^= int.from_bytes(blk[8 * i:8 * i + 8], 'little')
+        keccak_f(A)
+    return b''.join(A[i % 5][i // 5].to_bytes(8, 'little') for i in range(4))
+
+
+EMPTY = 'c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470'
+print('keccak256 of nothing:', keccak256(b'').hex())
+print('the published empty vector agrees:', keccak256(b'').hex() == EMPTY)
+print('a selector is the first four bytes of that hash:')
+for sig in ('transfer(address,uint256)', 'approve(address,uint256)',
+            'balanceOf(address)'):
+    print(sig.ljust(34), keccak256(sig.encode())[:4].hex())
+
+# output
+keccak256 of nothing: c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470
+the published empty vector agrees: True
+a selector is the first four bytes of that hash:
+transfer(address,uint256)          a9059cbb
+approve(address,uint256)           095ea7b3
+balanceOf(address)                 70a08231</code></pre>
+				<p>Four bytes is a narrow space, and the string behind it appears nowhere in the transaction, so a decoder must already know the name. That is why explorers keep signature databases, and why an unfamiliar call can be unguessable rather than merely encoded.</p>
+				<h3>3. Sixty-eight bytes</h3>
+				<p>Call that function with an address and an amount and this is the calldata, with the checksum that makes an address typeable.</p>
+				<pre class="coin-code"><code>def word(n):
+    return n.to_bytes(32, 'big')
+
+
+RECIPIENT = int.from_bytes(keccak256(b'an invented recipient')[-20:], 'big')
+AMOUNT = 1_500 * 10 ** 6          # USDC keeps six decimals, so this is 1500.0
+
+selector = keccak256(b'transfer(address,uint256)')[:4]
+calldata = selector + word(RECIPIENT) + word(AMOUNT)
+print('the input field of a transfer, %d bytes of it:' % len(calldata))
+print(calldata.hex())
+
+to = int.from_bytes(calldata[4:36], 'big')
+value = int.from_bytes(calldata[36:68], 'big')
+print()
+print('read back:', '0x%040x' % to, value)
+print('same bytes, six decimals:', value / 10 ** 6, 'tokens')
+print('same bytes, eighteen decimals:', value / 10 ** 18, 'tokens')
+
+
+def checksum(addr):
+    digest = keccak256(addr[2:].lower().encode()).hex()
+    return '0x' + ''.join(c.upper() if c.isalpha() and int(h, 16) &gt;= 8 else c
+                          for c, h in zip(addr[2:], digest))
+
+
+print()
+print('plain   ', '0x%040x' % RECIPIENT)
+print('EIP 55  ', checksum('0x%040x' % RECIPIENT))
+sample = '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'
+print('the published EIP 55 example reproduces:', checksum(sample) == sample)
+bad = checksum('0x%040x' % RECIPIENT)[:-1] + '0'
+print('one wrong character and the pattern no longer validates:',
+      checksum(bad) != bad)
+
+# output
+the input field of a transfer, 68 bytes of it:
+a9059cbb000000000000000000000000ec56584e54bf117557cf4505ead67f9379c514570000000000000000000000000000000000000000000000000000000059682f00
+
+read back: 0xec56584e54bf117557cf4505ead67f9379c51457 1500000000
+same bytes, six decimals: 1500.0 tokens
+same bytes, eighteen decimals: 1.5e-09 tokens
+
+plain    0xec56584e54bf117557cf4505ead67f9379c51457
+EIP 55   0xEC56584E54Bf117557CF4505ead67F9379c51457
+the published EIP 55 example reproduces: True
+one wrong character and the pattern no longer validates: True</code></pre>
+				<p>Two facts to keep. An address is twenty bytes right aligned inside a thirty two byte word, so the leading zeros are formatting rather than data. Decimals appear nowhere in those bytes: a six decimal token and an eighteen decimal token send the same shape, and reading one amount both ways is how a person signs for a number they never meant.</p>
+				<h3>4. The approval is a separate transaction</h3>
+				<p>Nothing in ERC-20 lets a contract take tokens on your behalf until you write a permission first, and that permission is its own call.</p>
+				<pre class="coin-code"><code>MAX = 2 ** 256 - 1
+SPENDER = int.from_bytes(keccak256(b'an invented router')[-20:], 'big')
+SEND = keccak256(b'approve(address,uint256)')[:4]
+
+grant = SEND + word(SPENDER) + word(MAX)
+revoke = SEND + word(SPENDER) + word(0)
+print('an unlimited approval is 68 bytes whose last word is')
+print(MAX)
+print('that is %.2e tokens, drawable in installments' % (MAX / 10 ** 18))
+print('revoking is the same call with a zero amount:', revoke.hex()[:10], '...')
+print('the two differ in', sum(a != b for a, b in zip(grant, revoke)),
+      'of 68 bytes')
+
+print()
+print('what the receipt holds after the transfer from the block above:')
+print('topic0', keccak256(b'Transfer(address,address,uint256)').hex())
+print('topic1 %064x' % int.from_bytes(
+    keccak256(b'an invented sender')[-20:], 'big'))
+print('topic2 %064x' % RECIPIENT)
+print('data   %064x' % AMOUNT)
+print('a log is four 32 byte words, and only topic0 says what happened')
+
+# output
+an unlimited approval is 68 bytes whose last word is
+115792089237316195423570985008687907853269984665640564039457584007913129639935
+that is 1.16e+59 tokens, drawable in installments
+revoking is the same call with a zero amount: 095ea7b300 ...
+the two differ in 32 of 68 bytes
+
+what the receipt holds after the transfer from the block above:
+topic0 ddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+topic1 000000000000000000000000db70707a4b436308e139ec33d32c0dc3080def4a
+topic2 000000000000000000000000ec56584e54bf117557cf4505ead67f9379c51457
+data   0000000000000000000000000000000000000000000000000000000059682f00
+a log is four 32 byte words, and only topic0 says what happened</code></pre>
+				<p>An approval is not a payment. It stores an allowance the spender may draw down later, and the unlimited form stays good until someone sends the same sixty eight bytes with a zero in the last word. A transfer receipt is four padded words, the first of which says what happened.</p>
+				<h3>5. Before you sign one</h3>
+				<p>Read the leading four bytes and ask whether they are the function you meant. On an approval the next word is somebody else's address, and that address is what will hold the tokens.</p>
+				<p>Then read the amount against the token's decimals, not the label in front of it. And accept what no byte tells you: a token is a program, so it may charge a fee on transfer, refuse an approval, or show a balance the wallet rounds.</p>
+				<h3>Reference</h3>
+				<ul class="coin-sites">
+					<li><a href="https://docs.openzeppelin.com/contracts/4.x/erc20" target="_blank" rel="noopener noreferrer">an ERC-20 as it is written</a></li>
+					<li><a href="https://docs.soliditylang.org/en/latest/" target="_blank" rel="noopener noreferrer">the ABI, value types and events</a></li>
+					<li><a href="https://ethernaut.openzeppelin.com/" target="_blank" rel="noopener noreferrer">contracts to read and break</a></li>
+					<li><a href="/g9.html" rel="noopener">what a swap sends</a></li>
+					<li><a href="/ethereum.html" rel="noopener">gas and accounts</a></li>
+					<li><a href="/g4.html" rel="noopener">reading a receipt online</a></li>
+				</ul>
+			</div>
+		</div>
+
+	</div>
+	<script src="/js/coin-chrome.js" data-header="off"></script>
+</body>
+</html>

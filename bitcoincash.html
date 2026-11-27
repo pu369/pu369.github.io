@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	
+    <meta name="description" content="Bitcoin Cash - pu369.com" />
+    <title>Bitcoin Cash - pu369.com</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script src="./js/coin-chrome.js"></script>
+</head>
+<body>
+		<div class="row">
+			<div class="cell">
+					<h2>Bitcoin Cash</h2>
+				<img src="/img/bitcoin cash.png" alt="Bitcoin Cash">
+					<pre class="coin-code"><code>from libcrypto import Wallet, PrivateKey
+
+private_key = PrivateKey.generate()   
+wallet = Wallet(private_key)
+
+bch_address = wallet.get_address(coin="bitcoin_cash")
+print("BCH address:", bch_address)
+print("private_key (hex):", private_key.hex) </code></pre>
+			<div class="coin-info">
+				<h3>Origin</h3>
+				<p>Bitcoin Cash came out of a specific argument inside the Bitcoin community about how large a block should be. By 2017 one camp accepted small blocks and pushed heavy usage into additional layers built on top of the chain, while the other argued that a payment network has to settle most payments on the main ledger and that a one megabyte cap made that impossible. Developers who agreed with the second view published a client, Bitcoin ABC, that made an eight megabyte limit mandatory from a fixed block height, a method its authors called a user activated hard fork. On August 1, 2017 the chain split at block height 478,559, and the branch with larger blocks and without Segregated Witness continued as its own currency.</p>
+				<p>The name states the ambition: cash for everyday use rather than a scarce store of value, which is why low fees and fast confirmations remain the project's own measure of success. Because the fork copied Bitcoin's earlier history, everyone holding bitcoin at that height received an equal balance on the new chain, which caused confusion and a naming quarrel, since some early messages used the ticker BCC before BCH settled. Supporters and critics disagreed about more than block size, including whether a group of developers had the standing to impose a change on a shared ledger. A second split in November 2018 was fought over protocol rules and node software rather than block size, and it produced a competing chain that is not the one on this page.</p>
+				<h3>History</h3>
+				<p>The launch upgrade set the eight megabyte cap and a difficulty rule that let miners move onto the new chain without stranding their equipment. During 2018 the practical ceiling on block size was raised to 32 megabytes. The harder test came at the scheduled upgrade in November 2018, which pitted a group backing canonical transaction ordering, a rule fixing the order of transactions inside a block so that new blocks spread more predictably, plus several new script operations, against a group that rejected those changes. Both camps released software and the chain split again. The branch that kept the better known node implementation and most exchange support continued as Bitcoin Cash, and the other became Bitcoin SV. Schnorr signature checking arrived in 2019.</p>
+				<p>Upgrades were then scheduled twice a year, keyed to the timestamps of May 15 and November 15 rather than to a single block height. In November 2020 the difficulty rule was replaced with an algorithm called ASERT, which reacts to swings in hashing power far more smoothly than the earlier moving average method. That same upgrade carried a proposal to send a fixed share of every block reward to one development team, and most of the network refused it and adopted a separate implementation, Bitcoin Cash Node, while the original team later rebranded its own chain as eCash. A 2023 upgrade introduced CashTokens, putting tokens and covenants into the same unspent output model as payments, and an adaptive block size limit took effect in 2024 so the cap follows usage instead of being changed by hand.</p>
+				<p>Bitcoin Cash has no company that owns the protocol, no treasury taken from the block reward and no mandatory development fee, a position the 2020 dispute made explicit. Independent teams maintain node software, funded by donations, mining pools and their own staff, and the upgrade that becomes reality is the one most operators, exchanges and miners choose to run. Specification work happens in public, with proposals and long arguments posted in repositories and on forums such as Bitcoin Cash Research.</p>
+				<h3>Checking Your Balance</h3>
+				<p>The code on this page uses the libcrypto package to build a Bitcoin Cash wallet and prints two things: the public address your new key controls, in the CashAddr format that many wallets show with a bitcoincash prefix, and the private key as a long hexadecimal string. Nothing has ever been sent there, so a lookup shows a balance of zero and an empty history, which is the expected result rather than a lost payment. To check any address, copy only the public part, which is safe for anyone to know, into a block explorer such as the BCHD explorer or the Blockchair explorer listed under Related Websites. The result shows the confirmed balance, each unspent output behind it, the transaction history with the fee paid by every entry, and how many blocks confirmed a payment.</p>
+				<p>Custody comes in the same four flavors as other chains derived from Bitcoin. A full node, most often Bitcoin Cash Node, means downloading the whole chain and checking every rule yourself, which needs more disk and bandwidth than bitcoin because blocks can be much larger. Light and mobile wallets such as Electron Cash keep your keys on your own device and ask a public server for chain data. Hardware wallets from the major vendors support the chain, so the key stays on a separate device that signs transactions. Keeping coins on an exchange means the company holds the keys, and since this chain shares its early history with Bitcoin, double check which chain and which address format a withdrawal screen is using. Whoever holds your private key or seed phrase has complete control over the funds, so never paste it into a website.</p>
+				<h3>Check Bitcoin Cash Online</h3>
+				<p>Paste your address into any of these sites:</p>
+				<ul class="coin-sites">
+					<li><a href="https://explore.cash" target="_blank" rel="noopener noreferrer">https://explore.cash</a> - the Bitcoin ABC chain browser</li>
+					<li><a href="https://blockchair.com/bitcoin-cash" target="_blank" rel="noopener noreferrer">https://blockchair.com/bitcoin-cash</a> - filterable chain data</li>
+				</ul>
+				<h3>Related Websites</h3>
+				<ul class="coin-sites">
+					<li><a href="https://bitcoincash.org" target="_blank" rel="noopener noreferrer">Official website</a></li>
+					<li><a href="https://github.com/Bitcoin-ABC/bitcoin-abc" target="_blank" rel="noopener noreferrer">Bitcoin ABC source code</a></li>
+					<li><a href="https://explore.cash" target="_blank" rel="noopener noreferrer">Block explorer, BCHD</a></li>
+					<li><a href="https://blockchair.com/bitcoin-cash" target="_blank" rel="noopener noreferrer">Block explorer, Blockchair</a></li>
+					<li><a href="https://electroncash.org" target="_blank" rel="noopener noreferrer">Electron Cash light wallet</a></li>
+					<li><a href="https://bitcoincashresearch.org" target="_blank" rel="noopener noreferrer">Community research forum</a></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+</body>
+</html>
