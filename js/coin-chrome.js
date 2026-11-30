@@ -141,6 +141,35 @@
 		'  color:inherit;',
 		'  white-space:inherit;',
 		'}',
+		'.coin-code-wrap{',
+		'  position:relative;',
+		'}',
+		'.coin-copy{',
+		'  position:absolute;',
+		'  top:0.45rem;',
+		'  right:0.45rem;',
+		'  padding:0.2rem 0.55rem;',
+		'  background:rgba(15,23,42,0.85);',
+		'  color:#cbd5e1;',
+		'  border:1px solid #334155;',
+		'  border-radius:4px;',
+		'  font-family:ui-monospace,Consolas,Menlo,monospace;',
+		'  font-size:0.72rem;',
+		'  font-weight:600;',
+		'  line-height:1.4;',
+		'  cursor:pointer;',
+		'  opacity:0.8;',
+		'}',
+		'.coin-copy:hover,',
+		'.coin-copy:focus-visible{',
+		'  opacity:1;',
+		'  background:#1e293b;',
+		'}',
+		'.coin-copy.done{',
+		'  color:#86efac;',
+		'  border-color:#166534;',
+		'  opacity:1;',
+		'}',
 		'@media (max-width:480px){',
 		'  .coin-brand{display:none;}',
 		'}'
@@ -169,10 +198,74 @@
 		document.body.insertBefore(header, document.body.firstChild);
 	}
 
+	function setupCopyButtons() {
+		var blocks = document.querySelectorAll('pre.coin-code');
+		Array.prototype.forEach.call(blocks, function (pre) {
+			if (pre.parentNode && pre.parentNode.className === 'coin-code-wrap') {
+				return;
+			}
+
+			var wrap = document.createElement('div');
+			wrap.className = 'coin-code-wrap';
+			pre.parentNode.insertBefore(wrap, pre);
+			wrap.appendChild(pre);
+
+			var btn = document.createElement('button');
+			btn.type = 'button';
+			btn.className = 'coin-copy';
+			btn.textContent = 'Copy';
+			btn.title = 'Copy this code block';
+			btn.setAttribute('aria-label', 'Copy this code block');
+
+			function reset() {
+				setTimeout(function () {
+					btn.textContent = 'Copy';
+					btn.classList.remove('done');
+				}, 1500);
+			}
+			function done() {
+				btn.textContent = 'Copied';
+				btn.classList.add('done');
+				reset();
+			}
+			function fallback() {
+				var range = document.createRange();
+				range.selectNodeContents(pre);
+				var sel = window.getSelection();
+				sel.removeAllRanges();
+				sel.addRange(range);
+				var ok = false;
+				try {
+					ok = document.execCommand('copy');
+				} catch (err) {
+					ok = false;
+				}
+				if (ok) {
+					done();
+				} else {
+					btn.textContent = 'Press Ctrl+C';
+					reset();
+				}
+			}
+
+			btn.addEventListener('click', function () {
+				if (navigator.clipboard && navigator.clipboard.writeText) {
+					navigator.clipboard.writeText(pre.textContent).then(done, fallback);
+				} else {
+					fallback();
+				}
+			});
+
+			wrap.appendChild(btn);
+		});
+	}
+
 	function build() {
 		if (!headerOff) {
 			buildHeader();
 		}
+
+		setupCopyButtons();
 
 		var footer = document.createElement('div');
 		footer.className = 'coin-footer';

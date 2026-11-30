@@ -14,25 +14,37 @@
 			<div class="cell">
 					<h2>Bitcoin</h2>
 				<img src="/img/bitcoin.png" alt="Bitcoin">
-					<pre class="coin-code"><code>from bit import Key
+					<pre class="coin-code"><code>import hashlib
+import ecdsa
+import base58
 
-key =Key()
+def sha256(data: bytes) -> bytes:
+    return hashlib.sha256(data).digest()
 
-print("address (Legacy):",key.address)
+def ripemd160(data: bytes) -> bytes:
+    h = hashlib.new('ripemd160')
+    h.update(data)
+    return h.digest()
 
-print("private key (WIF):",key.to_wif())
+# Generate a random private key
+sk = ecdsa.SigningKey.generate(curve=ecdsa.SECP256k1)
+priv_bytes = sk.to_string()
+priv_hex = priv_bytes.hex()
 
+# WIF private key (starts with 5 traditionally, corresponds to an uncompressed public key)
+wif_data = b'\x80' + priv_bytes
+wif = base58.b58encode(wif_data + sha256(sha256(wif_data))[:4]).decode()
 
+# Uncompressed public key   Traditional P2PKH address (starts with 1)
+vk = sk.get_verifying_key()
+pub = b'\x04' + vk.to_string()
+pub_hash = ripemd160(sha256(pub))
+addr_data = b'\x00' + pub_hash
+btc_addr = base58.b58encode(addr_data + sha256(sha256(addr_data))[:4]).decode()
 
-from bitcoinlib.keys import Key
-
-key = Key()
-
-# SegWit (P2WPKH) address, starting with bc1q
-bc1q_address = key.address(encoding='bech32')
-
-print("\n","address (bc1q):", bc1q_address)
-print("private key (WIF):", key.wif())</code></pre>
+print("private key hex: ", priv_hex)
+print("WIF private key: ", wif)
+print("BTC address: ", btc_addr)</code></pre>
 			<div class="coin-info">
 				<h3>Origin</h3>
 				<p>Bitcoin was described in a paper posted to a cryptography mailing list in October 2008 by an author using the name Satoshi Nakamoto. It set out a way for strangers to send value to each other without a bank or a card network deciding whether a payment is allowed. The obstacle it had to clear is double spending: any digital file can be copied, so a system needs a rule stating which copy of a coin is real. Earlier designs kept that score on a central server. Nakamoto used a shared ledger that every participant copies in full, the blockchain, protected by proof of work with the SHA-256 hash function so that rewriting history costs more than it can gain.</p>
@@ -42,7 +54,7 @@ print("private key (WIF):", key.wif())</code></pre>
 				<p>From 2015 to 2017 the community argued about how to handle growth. One camp wanted larger blocks so that more payments fit on the main chain, while the other wanted blocks to stay small and heavy usage moved into additional layers. The compromise, Segregated Witness or SegWit, defined mainly in BIP 141, activated on August 1, 2017 by separating transaction signatures from the data they commit to. A group that found this insufficient hard forked the chain that same day into a separate currency, Bitcoin Cash, which has its own page here. The layer that eventually carried many small payments was the Lightning Network, a system of payment channels that opened for real use in 2018. Taproot, a bundle of BIP 340, 341 and 342 covering Schnorr signatures and new script rules, activated on November 14, 2021 at block height 709,632.</p>
 				<p>Bitcoin is not governed by a company. Changes are drafted as Bitcoin Improvement Proposals, documents reviewed in public rather than voted on, and nobody is obliged to adopt them. Node software is maintained by independent teams, and Bitcoin Core has a rotating group of volunteer maintainers funded by donations and by employers who pay its developers. There is no protocol treasury and no share of new coins reserved for builders. Miners buy their own equipment and are paid by the block subsidy plus fees, so as the subsidy keeps halving, fees carry more of the cost of security. The final check on any change is user choice, because a rule only becomes real if enough participants accept it.</p>
 				<h3>Checking Your Balance</h3>
-				<p>The Python code on this page creates a random private key, first with the bit library and then with bitcoinlib, and prints the public addresses that key controls: a legacy address beginning with 1 and a bech32 address beginning with bc1q, each shown next to the same secret in WIF format. Running the code registers nothing, so the address is almost certainly empty. To check an address, paste only the public part, which anyone may know, into a block explorer such as Mempool or the Blockstream explorer listed under Related Websites, and it will show confirmed and pending transactions, the unspent outputs that make up the balance, and how many blocks have confirmed each one. Your balance is not stored on your machine; it is a set of outputs on the chain that only the matching key can unlock.</p>
+				<p>The Python code on this page uses the ecdsa library to create a random private key, derives the matching uncompressed public key with the SHA-256 and RIPEMD-160 hash functions, and prints the secret in hex and WIF format next to the legacy address beginning with 1 that the key controls. Running the code registers nothing, so the address is almost certainly empty. To check an address, paste only the public part, which anyone may know, into a block explorer such as Mempool or the Blockstream explorer listed under Related Websites, and it will show confirmed and pending transactions, the unspent outputs that make up the balance, and how many blocks have confirmed each one. Your balance is not stored on your machine; it is a set of outputs on the chain that only the matching key can unlock.</p>
 				<p>Four common setups differ mainly in who can move your coins. Running a full node with Bitcoin Core downloads the entire chain and verifies every rule yourself, the most demanding and most independent option. Light and mobile wallets such as Electrum and BlueWallet keep the key on your device but ask a server for chain data, which is faster and reveals some information to that server. Hardware wallets such as Ledger and Trezor hold the key on a separate device that signs transactions without releasing it. Leaving coins on an exchange means the company holds the keys and your entry is a promise from it. Your private key or seed phrase gives whoever holds it complete control of the funds, so never paste it into a website, an email, a chat window or a support ticket, because no legitimate service will ever ask for it.</p>
 				<h3>Check Bitcoin Online</h3>
 				<p>Paste your address into any of these sites:</p>
