@@ -47,6 +47,11 @@
 		'.coin-header a.coin-home:hover .coin-arrow{',
 		'  transform:translateX(-3px);',
 		'}',
+		'.coin-head-left{',
+		'  display:flex;',
+		'  align-items:center;',
+		'  gap:1.1rem;',
+		'}',
 		'.coin-brand{',
 		'  display:inline-flex;',
 		'  align-items:center;',
@@ -63,6 +68,41 @@
 		'  height:0.5rem;',
 		'  border-radius:50%;',
 		'  background:linear-gradient(135deg,#3b82f6 0%,#8b5cf6 100%);',
+		'}',
+		'.sponsor-panel{',
+		'  width:min(48rem,100%);',
+		'  margin:0.25rem auto 1rem;',
+		'  padding:0.8rem 1rem;',
+		'  border:1px solid #ccc;',
+		'  border-radius:6px;',
+		'  background:#f8fafc;',
+		'  color:#334155;',
+		'  font-size:0.9rem;',
+		'  line-height:1.5;',
+		'  text-align:center;',
+		'}',
+		'.sponsor-panel[hidden]{',
+		'  display:none;',
+		'}',
+		'.sponsor-panel p{',
+		'  margin:0.2rem 0;',
+		'}',
+		'.sponsor-panel .sponsor-addr{',
+		'  display:inline-block;',
+		'  margin:0.4rem 0;',
+		'  padding:0.45rem 0.6rem;',
+		'  border:1px solid #ccc;',
+		'  border-radius:4px;',
+		'  background:#fff;',
+		'  font-family:Consolas,Menlo,monospace;',
+		'  font-size:0.85rem;',
+		'  word-break:break-all;',
+		'  cursor:pointer;',
+		'  user-select:all;',
+		'}',
+		'.sponsor-panel .sponsor-state{',
+		'  color:#475569;',
+		'  min-height:1.2em;',
 		'}',
 		'.coin-footer{',
 		'  width:100%;',
@@ -176,9 +216,60 @@
 	].join('\n');
 	document.head.appendChild(style);
 
+	function buildSponsor() {
+		var panel = document.createElement('div');
+		panel.id = 'sponsor-panel';
+		panel.className = 'sponsor-panel';
+		panel.hidden = true;
+		panel.innerHTML = '<p>Sponsorship welcome. This site accepts Bitcoin (BTC).</p>' +
+			'<code id="sponsor-addr" class="sponsor-addr" title="Click to select and copy">bc1qlm5e3a0gm9hpul0z38ve07q9f3z477ranvz9vm</code>' +
+			'<p id="sponsor-state" class="sponsor-state">Click the address to copy it.</p>';
+
+		var link = document.getElementById('sponsor-link');
+		var addr = panel.querySelector('#sponsor-addr');
+		var state = panel.querySelector('#sponsor-state');
+
+		link.addEventListener('click', function (e) {
+			e.preventDefault();
+			panel.hidden = !panel.hidden;
+			link.setAttribute('aria-expanded', String(!panel.hidden));
+		});
+
+		addr.addEventListener('click', function () {
+			var range = document.createRange();
+			range.selectNodeContents(addr);
+			var sel = window.getSelection();
+			sel.removeAllRanges();
+			sel.addRange(range);
+			function copied() {
+				state.textContent = 'Address copied. Thank you.';
+			}
+			function manual() {
+				state.textContent = 'Address selected. Press Ctrl+C to copy.';
+			}
+			function copyFallback() {
+				try {
+					document.execCommand('copy') ? copied() : manual();
+				} catch (err) {
+					manual();
+				}
+			}
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(addr.textContent).then(copied, copyFallback);
+			} else {
+				copyFallback();
+			}
+		});
+
+		return panel;
+	}
+
 	function buildHeader() {
 		var header = document.createElement('div');
 		header.className = 'coin-header';
+
+		var left = document.createElement('div');
+		left.className = 'coin-head-left';
 
 		var home = document.createElement('a');
 		home.className = 'coin-home';
@@ -188,7 +279,18 @@
 		arrow.textContent = '←';
 		home.appendChild(arrow);
 		home.appendChild(document.createTextNode('Home'));
-		header.appendChild(home);
+		left.appendChild(home);
+
+		var sponsor = document.createElement('a');
+		sponsor.className = 'coin-home';
+		sponsor.href = '#';
+		sponsor.id = 'sponsor-link';
+		sponsor.setAttribute('aria-controls', 'sponsor-panel');
+		sponsor.setAttribute('aria-expanded', 'false');
+		sponsor.textContent = 'Sponsor';
+		left.appendChild(sponsor);
+
+		header.appendChild(left);
 
 		var brand = document.createElement('span');
 		brand.className = 'coin-brand';
@@ -196,6 +298,7 @@
 		header.appendChild(brand);
 
 		document.body.insertBefore(header, document.body.firstChild);
+		document.body.insertBefore(buildSponsor(), header.nextSibling);
 	}
 
 	function setupCopyButtons() {
