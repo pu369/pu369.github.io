@@ -8,9 +8,243 @@
 	<meta name="description" content="How secp256k1 works in plain Python: the curve equation, point addition, private key to public key, and why reversing it costs 2^128 steps.">
 	<meta name="keywords" content="elliptic curve cryptography, secp256k1, discrete log, point addition, private key, public key, Python">
 	<link href="/css/main.css" rel="stylesheet">
-	<script src="/js/nav.js"></script>
+<style>
+.coin-header{
+  position:sticky;
+  top:0.5rem;
+  z-index:999;
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+  padding:0.5rem 1.25rem;
+  background:rgba(255,255,255,0.82);
+  backdrop-filter:blur(12px) saturate(140%);
+  -webkit-backdrop-filter:blur(12px) saturate(140%);
+  border:1px solid rgba(226,232,240,0.9);
+  border-radius:999px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.06),0 8px 24px rgba(15,23,42,0.06);
+}
+.coin-header a.coin-home{
+  display:inline-flex;
+  align-items:center;
+  gap:0.45rem;
+  padding:0.5rem 0;
+  background:none;
+  color:#000;
+  font-size:0.9rem;
+  font-weight:600;
+  text-decoration:none;
+  box-shadow:none;
+  transition:opacity 0.15s ease;
+}
+.coin-header a.coin-home:hover{
+  background:none;
+  box-shadow:none;
+  text-decoration:underline;
+}
+.coin-header a.coin-home .coin-arrow{
+  transition:transform 0.15s ease;
+}
+.coin-header a.coin-home:hover .coin-arrow{
+  transform:translateX(-3px);
+}
+.coin-head-left{
+  display:flex;
+  align-items:center;
+  gap:1.1rem;
+}
+.coin-brand{
+  display:inline-flex;
+  align-items:center;
+  gap:0.5rem;
+  color:#64748b;
+  font-size:0.85rem;
+  font-weight:600;
+  letter-spacing:0.02em;
+  white-space:nowrap;
+}
+.coin-brand::before{
+  content:"";
+  width:0.5rem;
+  height:0.5rem;
+  border-radius:50%;
+  background:linear-gradient(135deg,#3b82f6 0%,#8b5cf6 100%);
+}
+.sponsor-panel{
+  width:min(48rem,100%);
+  margin:0.25rem auto 1rem;
+  padding:0.8rem 1rem;
+  border:1px solid #ccc;
+  border-radius:6px;
+  background:#f8fafc;
+  color:#334155;
+  font-size:0.9rem;
+  line-height:1.5;
+  text-align:center;
+}
+.sponsor-panel[hidden]{
+  display:none;
+}
+.sponsor-panel p{
+  margin:0.2rem 0;
+}
+.sponsor-panel .sponsor-addr{
+  display:inline-block;
+  margin:0.4rem 0;
+  padding:0.45rem 0.6rem;
+  border:1px solid #ccc;
+  border-radius:4px;
+  background:#fff;
+  font-family:Consolas,Menlo,monospace;
+  font-size:0.85rem;
+  word-break:break-all;
+  cursor:pointer;
+  user-select:all;
+}
+.sponsor-panel .sponsor-state{
+  color:#475569;
+  min-height:1.2em;
+}
+.coin-footer{
+  width:100%;
+  margin-top:2rem;
+  padding:1.25rem 1rem;
+  text-align:center;
+  font-size:0.875rem;
+  color:#666;
+  border-top:1px solid #e5e5e5;
+}
+.coin-footer a{
+  color:#333;
+  text-decoration:none;
+}
+.coin-footer a:hover{
+  text-decoration:underline;
+}
+.coin-footer .coin-foot-sep{
+  color:#bbb;
+}
+.coin-info{
+  max-width:70ch;
+  margin:1.75rem auto 0;
+  text-align:left;
+  color:#334155;
+  font-size:1rem;
+  line-height:1.75;
+}
+.coin-info h3{
+  margin:1.75rem 0 0.6rem;
+  font-size:1.15rem;
+  font-weight:600;
+  color:#0f172a;
+  text-align:left;
+}
+.coin-info h3:first-of-type{
+  margin-top:0;
+}
+.coin-info p{
+  margin:0 0 0.9rem;
+  text-align:left;
+}
+.coin-info ul.coin-sites{
+  margin:0;
+  padding-left:1.2rem;
+  list-style:disc;
+}
+.coin-info ul.coin-sites li{
+  margin:0.3rem 0;
+  overflow-wrap:break-word;
+}
+.coin-info a{
+  color:#2563eb;
+  text-decoration:none;
+}
+.coin-info a:hover{
+  text-decoration:underline;
+}
+.coin-code{
+  margin-top:1.5rem;
+  padding:1rem;
+  background:#0f172a;
+  color:#e2e8f0;
+  border-radius:0.75rem;
+  text-align:left;
+  overflow-x:auto;
+  white-space:pre;
+  font-family:ui-monospace,Consolas,Menlo,monospace;
+  font-size:0.85rem;
+  line-height:1.5;
+}
+.coin-code code{
+  background:none;
+  color:inherit;
+  white-space:inherit;
+}
+.coin-code-wrap{
+  position:relative;
+}
+.coin-copy{
+  position:absolute;
+  top:0.45rem;
+  right:0.45rem;
+  padding:0.2rem 0.55rem;
+  background:rgba(15,23,42,0.85);
+  color:#cbd5e1;
+  border:1px solid #334155;
+  border-radius:4px;
+  font-family:ui-monospace,Consolas,Menlo,monospace;
+  font-size:0.72rem;
+  font-weight:600;
+  line-height:1.4;
+  cursor:pointer;
+  opacity:0.8;
+}
+.coin-copy:hover,
+.coin-copy:focus-visible{
+  opacity:1;
+  background:#1e293b;
+}
+.coin-copy.done{
+  color:#86efac;
+  border-color:#166534;
+  opacity:1;
+}
+@media (max-width:480px){
+  .coin-brand{display:none;}
+}
+.head a.nav-pill{display:inline-flex;align-items:center;gap:0.45rem;height:auto;margin:0 0.25rem;padding:0.5rem 0.6rem;background:none;color:#000;font-size:0.9rem;font-weight:600;text-decoration:none;border-radius:0;box-shadow:none;transition:opacity 0.15s ease;}.head a.nav-pill:hover{background:none;box-shadow:none;text-decoration:underline;}.head a.nav-pill .nav-arrow{transition:transform 0.15s ease;}.head a.nav-pill:hover .nav-arrow{transform:translateX(-3px);}.sponsor-panel{width:min(48rem,100%);margin:0.25rem 0 1rem;padding:0.8rem 1rem;border:1px solid #ccc;border-radius:6px;background:#f8fafc;color:#334155;font-size:0.9rem;line-height:1.5;text-align:center;}.sponsor-panel[hidden]{display:none;}.sponsor-panel p{margin:0.2rem 0;}.sponsor-panel .sponsor-addr{display:inline-block;margin:0.4rem 0;padding:0.45rem 0.6rem;border:1px solid #ccc;border-radius:4px;background:#fff;font-family:Consolas,Menlo,monospace;font-size:0.85rem;word-break:break-all;cursor:pointer;user-select:all;}.sponsor-panel .sponsor-state{color:#475569;min-height:1.2em;}
+</style>
 </head>
 <body>
+<!-- chrome:start -->
+<div class="head">
+	<div class="head-i">
+		<a class="nav-pill" href="index.html"><span class="nav-arrow">←</span>Home</a>
+		<a class="nav-pill" href="g4.html">Prev</a>
+		<a class="nav-pill" href="g2.html">Next</a>
+		<a class="nav-pill" href="#" id="sponsor-link" aria-controls="sponsor-panel" aria-expanded="false">Sponsor</a>
+	</div>
+	<div class="pushright"></div>
+	<label for="toggle-checkbox"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></label>
+</div>
+<div class="head-placeholder"></div>
+<input type="checkbox" id="toggle-checkbox">
+<div id="head-c-p" class="head-c-p">
+	<label for="toggle-checkbox" class="head-l">❎︎ </label>
+	<a href="search.html"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M14.386 14.386l4.0877 4.0877-4.0877-4.0877c-2.9418 2.9419-7.7115 2.9419-10.6533 0-2.9419-2.9418-2.9419-7.7115 0-10.6533 2.9418-2.9419 7.7115-2.9419 10.6533 0 2.9419 2.9418 2.9419 7.7115 0 10.6533z" stroke="currentColor" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+	<a href="/AboutUs.html">About US</a>
+	<a href="/JoinUs.html">Join Us</a>
+	<a href="https://c261018.gt.tc">Contact Us</a>
+</div>
+<div id="sponsor-panel" class="sponsor-panel" hidden>
+	<p>Sponsorship welcome. This site accepts Bitcoin (BTC).</p>
+	<code id="sponsor-addr" class="sponsor-addr" title="Click to select and copy">bc1qlm5e3a0gm9hpul0z38ve07q9f3z477ranvz9vm</code>
+	<p id="sponsor-state" class="sponsor-state">Click the address to copy it.</p>
+</div>
+<!-- chrome:end -->
+
 	<div class="page-title">
 		<h1>Elliptic Curve Cryptography</h1>
 		<p>secp256k1 in 20 lines of Python, and why one direction stays open.</p>
@@ -23,7 +257,7 @@
 				<h3>1. The curve</h3>
 				<p>Not a shape you draw. Pick a prime, then keep every pair (x, y) that passes one test.</p>
 				<p>G is the generator, a fixed starting point. n is how many times you can add G before the walk lands back at the start.</p>
-				<pre class="coin-code"><code>p = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F
+				<div class="coin-code-wrap"><pre class="coin-code"><code>p = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F
 n = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
 G = (0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798,
      0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8)
@@ -34,10 +268,10 @@ print(p.bit_length(), n.bit_length())
 
 # output
 True
-256 256</code></pre>
+256 256</code></pre><button type="button" class="coin-copy" title="Copy this code block" aria-label="Copy this code block">Copy</button></div>
 				<h3>2. Adding two points</h3>
 				<p>A line through two points cuts the curve a third time. Flip that third point and you have the sum. Doubling uses the tangent instead. Because everything is modulo p, the picture becomes plain arithmetic.</p>
-				<pre class="coin-code"><code>p = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F
+				<div class="coin-code-wrap"><pre class="coin-code"><code>p = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F
 n = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
 G = (0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798,
      0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8)
@@ -69,10 +303,10 @@ print(add(G, G) == mul(2, G))
 
 # output
 True
-True</code></pre>
+True</code></pre><button type="button" class="coin-copy" title="Copy this code block" aria-label="Copy this code block">Copy</button></div>
 				<h3>3. Private key in, public key out</h3>
 				<p>A private key is any whole number below n. The public key is that many additions of G. Nothing else is kept.</p>
-				<pre class="coin-code"><code># p, n, G, add(), mul() and compressed() from step 2
+				<div class="coin-code-wrap"><pre class="coin-code"><code># p, n, G, add(), mul() and compressed() from step 2
 
 priv = 0x8f8a276c19f4149b6e7afda7a9a8f5c5e2d0b0a1e6f3b2c1d0e9f8a7b6c5d4e3
 assert 0 &lt; priv &lt; n
@@ -85,10 +319,10 @@ print(compressed(mul(3, G)))
 # output
 256 256
 02e809f9bc794c749fe8bb8361ae49a1f1942ce01d44af96129b8cc316efcae73f
-02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9</code></pre>
+02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9</code></pre><button type="button" class="coin-copy" title="Copy this code block" aria-label="Copy this code block">Copy</button></div>
 				<h3>4. A curve small enough to break</h3>
 				<p>Cut the field down to 17 and the whole group fits in a list. The reverse direction becomes a loop too.</p>
-				<pre class="coin-code"><code># add() and mul() from step 2, run on a toy field
+				<div class="coin-code-wrap"><pre class="coin-code"><code># add() and mul() from step 2, run on a toy field
 
 p = 17
 
@@ -104,12 +338,12 @@ print(public, "-&gt; solved with", guess, "tries")
 
 # output
 18 points in the group, infinity included
-(10, 15) -&gt; solved with 11 tries</code></pre>
+(10, 15) -&gt; solved with 11 tries</code></pre><button type="button" class="coin-copy" title="Copy this code block" aria-label="Copy this code block">Copy</button></div>
 				<h3>5. Why you cannot go backwards</h3>
 				<p>Going forward costs about 512 additions. Going back has no division: handed k*G and G, you can only try the multiples of G until one matches.</p>
 				<p>The try count is the group size, and secp256k1 has roughly 2^256 points. The best published shortcut, Pollard's rho, still needs the square root of that.</p>
 				<p>The loop underneath prints seven neighbouring multiples of G. Nothing about one carries into the next, so no feature of a public key can be mined for the count that produced it.</p>
-				<pre class="coin-code"><code># p, n, G, add(), mul() and compressed() from step 2
+				<div class="coin-code-wrap"><pre class="coin-code"><code># p, n, G, add(), mul() and compressed() from step 2
 
 best_known = 2 ** 128
 years = best_known / 1e9 / 60 / 60 / 24 / 365
@@ -128,7 +362,7 @@ for k in range(1, 8):
 4 02e493dbf1c10d80f3581e49
 5 022f8bde4d1a07209355b4a7
 6 03fff97bd5755eeea420453a
-7 025cbdf0646e5db4eaa398f3</code></pre>
+7 025cbdf0646e5db4eaa398f3</code></pre><button type="button" class="coin-copy" title="Copy this code block" aria-label="Copy this code block">Copy</button></div>
 				<h3>Two caveats</h3>
 				<p>n is prime, so there is no smaller subgroup for an attack to settle into.</p>
 				<p>That is the whole defense, and it is only about the math. A hand-written add() is not safe to run: it is not constant time, and it accepts points that never passed the curve test. Real code calls a vetted library.</p>
@@ -146,6 +380,94 @@ for k in range(1, 8):
 		</div>
 
 	</div>
-	<script src="/js/coin-chrome.js" data-header="off"></script>
+<!-- chrome:start -->
+<div class="coin-footer"><a href="/AboutUs.html">About Us</a><span class="coin-foot-sep"> | </span><a href="/JoinUs.html">Join Us</a></div>
+<!-- chrome:end -->
+<script>
+(function () {
+	var link = document.getElementById('sponsor-link');
+	var panel = document.getElementById('sponsor-panel');
+	var addr = document.getElementById('sponsor-addr');
+	var state = document.getElementById('sponsor-state');
+	if (!link || !panel || !addr || !state) { return; }
+	link.addEventListener('click', function (e) {
+		e.preventDefault();
+		panel.hidden = !panel.hidden;
+		link.setAttribute('aria-expanded', String(!panel.hidden));
+	});
+	addr.addEventListener('click', function () {
+		var range = document.createRange();
+		range.selectNodeContents(addr);
+		var sel = window.getSelection();
+		sel.removeAllRanges();
+		sel.addRange(range);
+		function copied() {
+			state.textContent = 'Address copied. Thank you.';
+		}
+		function manual() {
+			state.textContent = 'Address selected. Press Ctrl+C to copy.';
+		}
+		function copyFallback() {
+			try {
+				document.execCommand('copy') ? copied() : manual();
+			} catch (err) {
+				manual();
+			}
+		}
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(addr.textContent).then(copied, copyFallback);
+		} else {
+			copyFallback();
+		}
+	});
+})();
+</script>
+<script>
+(function () {
+	var buttons = document.querySelectorAll('.coin-copy');
+	Array.prototype.forEach.call(buttons, function (btn) {
+		var wrap = btn.parentNode;
+		var pre = wrap ? wrap.querySelector('pre.coin-code') : null;
+		if (!pre) { return; }
+		function reset() {
+			setTimeout(function () {
+				btn.textContent = 'Copy';
+				btn.classList.remove('done');
+			}, 1500);
+		}
+		function done() {
+			btn.textContent = 'Copied';
+			btn.classList.add('done');
+			reset();
+		}
+		function fallback() {
+			var range = document.createRange();
+			range.selectNodeContents(pre);
+			var sel = window.getSelection();
+			sel.removeAllRanges();
+			sel.addRange(range);
+			var ok = false;
+			try {
+				ok = document.execCommand('copy');
+			} catch (err) {
+				ok = false;
+			}
+			if (ok) {
+				done();
+			} else {
+				btn.textContent = 'Press Ctrl+C';
+				reset();
+			}
+		}
+		btn.addEventListener('click', function () {
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(pre.textContent).then(done, fallback);
+			} else {
+				fallback();
+			}
+		});
+	});
+})();
+</script>
 </body>
 </html>

@@ -12,6 +12,8 @@ SNIPPET = 320
 
 TAG_RE = re.compile(r'(?s)<[^>]+>')
 FLAT_RE = re.compile(r'(?s)<(script|style)\b.*?</\1>')
+CHROME_RE = re.compile(r'(?s)<!-- chrome:start -->.*?<!-- chrome:end -->')
+COPY_BTN_RE = re.compile(r'(?s)<button[^>]*class="coin-copy"[^>]*>.*?</button>')
 
 
 def text_of(raw):
@@ -44,6 +46,8 @@ def entry(name):
     if not m:
         raise SystemExit('no body in ' + name)
     body_html = m.group(1)
+    body_html = CHROME_RE.sub(' ', body_html)
+    body_html = COPY_BTN_RE.sub(' ', body_html)
     head = raw[:m.start()]
 
     title = (

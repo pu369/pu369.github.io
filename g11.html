@@ -8,9 +8,243 @@
 	<meta name="description" content="Bitcoin Core as a full node: what bitcoind checks and stores, the genesis block parsed byte by byte in plain Python, the proof of work target behind bits 0x1d00ffff, block files and chainstate on disk, descriptor-only wallets, the local RPC port, and why mining moved out of the node.">
 	<meta name="keywords" content="Bitcoin Core, full node, bitcoind, bitcoin-cli, bitcoin-qt, consensus rules, genesis block, block header, merkle root, double SHA-256, proof of work, target, difficulty, chainstate, UTXO set, pruning, assumevalid, descriptor wallet, RPC cookie, getblocktemplate">
 	<link href="/css/main.css" rel="stylesheet">
-	<script src="/js/nav.js"></script>
+<style>
+.coin-header{
+  position:sticky;
+  top:0.5rem;
+  z-index:999;
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+  padding:0.5rem 1.25rem;
+  background:rgba(255,255,255,0.82);
+  backdrop-filter:blur(12px) saturate(140%);
+  -webkit-backdrop-filter:blur(12px) saturate(140%);
+  border:1px solid rgba(226,232,240,0.9);
+  border-radius:999px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.06),0 8px 24px rgba(15,23,42,0.06);
+}
+.coin-header a.coin-home{
+  display:inline-flex;
+  align-items:center;
+  gap:0.45rem;
+  padding:0.5rem 0;
+  background:none;
+  color:#000;
+  font-size:0.9rem;
+  font-weight:600;
+  text-decoration:none;
+  box-shadow:none;
+  transition:opacity 0.15s ease;
+}
+.coin-header a.coin-home:hover{
+  background:none;
+  box-shadow:none;
+  text-decoration:underline;
+}
+.coin-header a.coin-home .coin-arrow{
+  transition:transform 0.15s ease;
+}
+.coin-header a.coin-home:hover .coin-arrow{
+  transform:translateX(-3px);
+}
+.coin-head-left{
+  display:flex;
+  align-items:center;
+  gap:1.1rem;
+}
+.coin-brand{
+  display:inline-flex;
+  align-items:center;
+  gap:0.5rem;
+  color:#64748b;
+  font-size:0.85rem;
+  font-weight:600;
+  letter-spacing:0.02em;
+  white-space:nowrap;
+}
+.coin-brand::before{
+  content:"";
+  width:0.5rem;
+  height:0.5rem;
+  border-radius:50%;
+  background:linear-gradient(135deg,#3b82f6 0%,#8b5cf6 100%);
+}
+.sponsor-panel{
+  width:min(48rem,100%);
+  margin:0.25rem auto 1rem;
+  padding:0.8rem 1rem;
+  border:1px solid #ccc;
+  border-radius:6px;
+  background:#f8fafc;
+  color:#334155;
+  font-size:0.9rem;
+  line-height:1.5;
+  text-align:center;
+}
+.sponsor-panel[hidden]{
+  display:none;
+}
+.sponsor-panel p{
+  margin:0.2rem 0;
+}
+.sponsor-panel .sponsor-addr{
+  display:inline-block;
+  margin:0.4rem 0;
+  padding:0.45rem 0.6rem;
+  border:1px solid #ccc;
+  border-radius:4px;
+  background:#fff;
+  font-family:Consolas,Menlo,monospace;
+  font-size:0.85rem;
+  word-break:break-all;
+  cursor:pointer;
+  user-select:all;
+}
+.sponsor-panel .sponsor-state{
+  color:#475569;
+  min-height:1.2em;
+}
+.coin-footer{
+  width:100%;
+  margin-top:2rem;
+  padding:1.25rem 1rem;
+  text-align:center;
+  font-size:0.875rem;
+  color:#666;
+  border-top:1px solid #e5e5e5;
+}
+.coin-footer a{
+  color:#333;
+  text-decoration:none;
+}
+.coin-footer a:hover{
+  text-decoration:underline;
+}
+.coin-footer .coin-foot-sep{
+  color:#bbb;
+}
+.coin-info{
+  max-width:70ch;
+  margin:1.75rem auto 0;
+  text-align:left;
+  color:#334155;
+  font-size:1rem;
+  line-height:1.75;
+}
+.coin-info h3{
+  margin:1.75rem 0 0.6rem;
+  font-size:1.15rem;
+  font-weight:600;
+  color:#0f172a;
+  text-align:left;
+}
+.coin-info h3:first-of-type{
+  margin-top:0;
+}
+.coin-info p{
+  margin:0 0 0.9rem;
+  text-align:left;
+}
+.coin-info ul.coin-sites{
+  margin:0;
+  padding-left:1.2rem;
+  list-style:disc;
+}
+.coin-info ul.coin-sites li{
+  margin:0.3rem 0;
+  overflow-wrap:break-word;
+}
+.coin-info a{
+  color:#2563eb;
+  text-decoration:none;
+}
+.coin-info a:hover{
+  text-decoration:underline;
+}
+.coin-code{
+  margin-top:1.5rem;
+  padding:1rem;
+  background:#0f172a;
+  color:#e2e8f0;
+  border-radius:0.75rem;
+  text-align:left;
+  overflow-x:auto;
+  white-space:pre;
+  font-family:ui-monospace,Consolas,Menlo,monospace;
+  font-size:0.85rem;
+  line-height:1.5;
+}
+.coin-code code{
+  background:none;
+  color:inherit;
+  white-space:inherit;
+}
+.coin-code-wrap{
+  position:relative;
+}
+.coin-copy{
+  position:absolute;
+  top:0.45rem;
+  right:0.45rem;
+  padding:0.2rem 0.55rem;
+  background:rgba(15,23,42,0.85);
+  color:#cbd5e1;
+  border:1px solid #334155;
+  border-radius:4px;
+  font-family:ui-monospace,Consolas,Menlo,monospace;
+  font-size:0.72rem;
+  font-weight:600;
+  line-height:1.4;
+  cursor:pointer;
+  opacity:0.8;
+}
+.coin-copy:hover,
+.coin-copy:focus-visible{
+  opacity:1;
+  background:#1e293b;
+}
+.coin-copy.done{
+  color:#86efac;
+  border-color:#166534;
+  opacity:1;
+}
+@media (max-width:480px){
+  .coin-brand{display:none;}
+}
+.head a.nav-pill{display:inline-flex;align-items:center;gap:0.45rem;height:auto;margin:0 0.25rem;padding:0.5rem 0.6rem;background:none;color:#000;font-size:0.9rem;font-weight:600;text-decoration:none;border-radius:0;box-shadow:none;transition:opacity 0.15s ease;}.head a.nav-pill:hover{background:none;box-shadow:none;text-decoration:underline;}.head a.nav-pill .nav-arrow{transition:transform 0.15s ease;}.head a.nav-pill:hover .nav-arrow{transform:translateX(-3px);}.sponsor-panel{width:min(48rem,100%);margin:0.25rem 0 1rem;padding:0.8rem 1rem;border:1px solid #ccc;border-radius:6px;background:#f8fafc;color:#334155;font-size:0.9rem;line-height:1.5;text-align:center;}.sponsor-panel[hidden]{display:none;}.sponsor-panel p{margin:0.2rem 0;}.sponsor-panel .sponsor-addr{display:inline-block;margin:0.4rem 0;padding:0.45rem 0.6rem;border:1px solid #ccc;border-radius:4px;background:#fff;font-family:Consolas,Menlo,monospace;font-size:0.85rem;word-break:break-all;cursor:pointer;user-select:all;}.sponsor-panel .sponsor-state{color:#475569;min-height:1.2em;}
+</style>
 </head>
 <body>
+<!-- chrome:start -->
+<div class="head">
+	<div class="head-i">
+		<a class="nav-pill" href="index.html"><span class="nav-arrow">←</span>Home</a>
+		<a class="nav-pill" href="g12.html">Prev</a>
+		<a class="nav-pill" href="g10.html">Next</a>
+		<a class="nav-pill" href="#" id="sponsor-link" aria-controls="sponsor-panel" aria-expanded="false">Sponsor</a>
+	</div>
+	<div class="pushright"></div>
+	<label for="toggle-checkbox"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></label>
+</div>
+<div class="head-placeholder"></div>
+<input type="checkbox" id="toggle-checkbox">
+<div id="head-c-p" class="head-c-p">
+	<label for="toggle-checkbox" class="head-l">❎︎ </label>
+	<a href="search.html"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M14.386 14.386l4.0877 4.0877-4.0877-4.0877c-2.9418 2.9419-7.7115 2.9419-10.6533 0-2.9419-2.9418-2.9419-7.7115 0-10.6533 2.9418-2.9419 7.7115-2.9419 10.6533 0 2.9419 2.9418 2.9419 7.7115 0 10.6533z" stroke="currentColor" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+	<a href="/AboutUs.html">About US</a>
+	<a href="/JoinUs.html">Join Us</a>
+	<a href="https://c261018.gt.tc">Contact Us</a>
+</div>
+<div id="sponsor-panel" class="sponsor-panel" hidden>
+	<p>Sponsorship welcome. This site accepts Bitcoin (BTC).</p>
+	<code id="sponsor-addr" class="sponsor-addr" title="Click to select and copy">bc1qlm5e3a0gm9hpul0z38ve07q9f3z477ranvz9vm</code>
+	<p id="sponsor-state" class="sponsor-state">Click the address to copy it.</p>
+</div>
+<!-- chrome:end -->
+
 	<div class="page-title">
 		<h1>Bitcoin Core</h1>
 		<p>The reference node: every block checked, no coin mined.</p>
@@ -24,7 +258,7 @@
 				<p>Bitcoin Core is the reference implementation of Bitcoin, descended from the client Satoshi Nakamoto released in 2009. What makes it a full node is the work it does not delegate: it downloads every block, checks every signature, every amount and every proof of work against the consensus rules, and keeps the resulting state, so any wallet can ask what an address holds without trusting a server. The package contains bitcoind, the daemon; bitcoin-qt, the same node with a window; bitcoin-cli, a client for its RPC interface; and the wallet. Run it and it also relays transactions and serves blocks to other nodes, by default on port 8333.</p>
 				<h3>2. The block header, taken apart</h3>
 				<p>Everything the software does ends in one 80-byte structure. The genesis block is small enough to keep whole on this page, so here it is, parsed byte by byte with nothing but the standard library.</p>
-				<pre class="coin-code"><code>import hashlib
+				<div class="coin-code-wrap"><pre class="coin-code"><code>import hashlib
 from datetime import datetime, timezone
 
 RAW = bytes.fromhex(
@@ -76,11 +310,11 @@ bits 1d00ffff | nonce 2083236893
 hash 000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f
 the coinbase script holds 3 pushes
 the last one says: The Times 03/Jan/2009 Chancellor on brink of second bailout for banks
-its hash equals the merkle root: True</code></pre>
+its hash equals the merkle root: True</code></pre><button type="button" class="coin-copy" title="Copy this code block" aria-label="Copy this code block">Copy</button></div>
 				<p>Every integer in a header is little-endian, which is why the hash is printed reversed: the bytes on the wire read one way, the block hash people quote reads the other. The previous block field is the link that makes the chain. The merkle root stands for the transactions below, and with one transaction it is simply that transaction's hash. Time, bits and nonce are the mining fields.</p>
 				<h3>3. The work a header must prove</h3>
 				<p>A header is accepted only if the double SHA-256, read as an integer, is at or below the target packed into bits. The packing is a one-byte exponent and a three-byte mantissa, a float written in base 256.</p>
-				<pre class="coin-code"><code>BITS = 0x1d00ffff
+				<div class="coin-code-wrap"><pre class="coin-code"><code>BITS = 0x1d00ffff
 EXP = BITS &gt;&gt; 24
 MANT = BITS &amp; 0xffffff
 TARGET = MANT &lt;&lt; (8 * (EXP - 3))
@@ -97,11 +331,11 @@ bits 1d00ffff = exponent 29, mantissa 00ffff
 target 00000000ffff0000000000000000000000000000000000000000000000000000
 genesis hash 000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f
 genesis is at or below the target: True
-at that target one hash in 4,295,032,833 passes</code></pre>
+at that target one hash in 4,295,032,833 passes</code></pre><button type="button" class="coin-copy" title="Copy this code block" aria-label="Copy this code block">Copy</button></div>
 				<p>That target is the easiest Bitcoin ever used, roughly one hash in 4.3 billion. Today's targets are many orders of magnitude smaller, and the check is identical. The node asserts it for every block it receives; a block that misses its target is rejected no matter who mined it.</p>
 				<h3>4. What a full node keeps</h3>
 				<p>Validating the chain means keeping enough to validate the next block. Blocks live in flat files named blk00000.dat and up, each block behind a small record header. An index maps block hashes to offsets in those files, and the chainstate holds the unspent outputs, the set of coins that exist right now. peers.dat remembers addresses worth dialing, and the RPC password, a cookie file, sits beside them.</p>
-				<pre class="coin-code"><code>MAGIC = bytes.fromhex('f9beb4d9')
+				<div class="coin-code-wrap"><pre class="coin-code"><code>MAGIC = bytes.fromhex('f9beb4d9')
 record = MAGIC + len(RAW).to_bytes(4, 'little') + RAW
 print('a block record begins with 4 magic bytes and a 4 byte size')
 print('magic', record[:4].hex(), '| size', u32(record[4:8]))
@@ -113,7 +347,7 @@ print('the genesis record in blk00000.dat is', len(record), 'bytes')
 a block record begins with 4 magic bytes and a 4 byte size
 magic f9beb4d9 | size 285
 then the block itself, 285 bytes
-the genesis record in blk00000.dat is 293 bytes</code></pre>
+the genesis record in blk00000.dat is 293 bytes</code></pre><button type="button" class="coin-copy" title="Copy this code block" aria-label="Copy this code block">Copy</button></div>
 				<p>The data directory is ~/.bitcoin on Linux, ~/Library/Application Support/Bitcoin on macOS and %APPDATA%\Bitcoin on Windows. Pruning with -prune keeps the chainstate and recent blocks while deleting old block files: the node still validates everything and can no longer serve history. assumevalid skips signature checks below a built-in hash but still checks proof of work and amounts, and -blocksonly stops relaying other people's transactions.</p>
 				<h3>5. The wallet, the port, and the missing miner</h3>
 				<p>The node and the wallet are separate parts of one package. No wallet is created until you ask for one, and since version 30 the only format is the descriptor wallet, an SQLite file whose keys are described by a short script template. Older wallet.dat files in Berkeley DB cannot be loaded at all; they had to be migrated before version 30.</p>
@@ -131,6 +365,94 @@ the genesis record in blk00000.dat is 293 bytes</code></pre>
 		</div>
 
 	</div>
-	<script src="/js/coin-chrome.js" data-header="off"></script>
+<!-- chrome:start -->
+<div class="coin-footer"><a href="/AboutUs.html">About Us</a><span class="coin-foot-sep"> | </span><a href="/JoinUs.html">Join Us</a></div>
+<!-- chrome:end -->
+<script>
+(function () {
+	var link = document.getElementById('sponsor-link');
+	var panel = document.getElementById('sponsor-panel');
+	var addr = document.getElementById('sponsor-addr');
+	var state = document.getElementById('sponsor-state');
+	if (!link || !panel || !addr || !state) { return; }
+	link.addEventListener('click', function (e) {
+		e.preventDefault();
+		panel.hidden = !panel.hidden;
+		link.setAttribute('aria-expanded', String(!panel.hidden));
+	});
+	addr.addEventListener('click', function () {
+		var range = document.createRange();
+		range.selectNodeContents(addr);
+		var sel = window.getSelection();
+		sel.removeAllRanges();
+		sel.addRange(range);
+		function copied() {
+			state.textContent = 'Address copied. Thank you.';
+		}
+		function manual() {
+			state.textContent = 'Address selected. Press Ctrl+C to copy.';
+		}
+		function copyFallback() {
+			try {
+				document.execCommand('copy') ? copied() : manual();
+			} catch (err) {
+				manual();
+			}
+		}
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(addr.textContent).then(copied, copyFallback);
+		} else {
+			copyFallback();
+		}
+	});
+})();
+</script>
+<script>
+(function () {
+	var buttons = document.querySelectorAll('.coin-copy');
+	Array.prototype.forEach.call(buttons, function (btn) {
+		var wrap = btn.parentNode;
+		var pre = wrap ? wrap.querySelector('pre.coin-code') : null;
+		if (!pre) { return; }
+		function reset() {
+			setTimeout(function () {
+				btn.textContent = 'Copy';
+				btn.classList.remove('done');
+			}, 1500);
+		}
+		function done() {
+			btn.textContent = 'Copied';
+			btn.classList.add('done');
+			reset();
+		}
+		function fallback() {
+			var range = document.createRange();
+			range.selectNodeContents(pre);
+			var sel = window.getSelection();
+			sel.removeAllRanges();
+			sel.addRange(range);
+			var ok = false;
+			try {
+				ok = document.execCommand('copy');
+			} catch (err) {
+				ok = false;
+			}
+			if (ok) {
+				done();
+			} else {
+				btn.textContent = 'Press Ctrl+C';
+				reset();
+			}
+		}
+		btn.addEventListener('click', function () {
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(pre.textContent).then(done, fallback);
+			} else {
+				fallback();
+			}
+		});
+	});
+})();
+</script>
 </body>
 </html>

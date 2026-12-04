@@ -8,9 +8,243 @@
 	<meta name="description" content="The tools people use to print a private key, and what each one lets you check for yourself: BitAddress and the SHA256 carried in its own filename, coinb.in and its signing tabs, reaching MyEtherWallet without typing a domain from memory, the generator that closed in 2025, and dice with no computer in the loop.">
 	<meta name="keywords" content="paper wallet generator, BitAddress, bitaddress.org, coinb.in, MyEtherWallet, MEW, bitcoinpaperwallet, offline wallet, BIP38, entropy, dice, SHA256, private key, WIF, gas, ERC-20">
 	<link href="/css/main.css" rel="stylesheet">
-	<script src="/js/nav.js"></script>
+<style>
+.coin-header{
+  position:sticky;
+  top:0.5rem;
+  z-index:999;
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+  padding:0.5rem 1.25rem;
+  background:rgba(255,255,255,0.82);
+  backdrop-filter:blur(12px) saturate(140%);
+  -webkit-backdrop-filter:blur(12px) saturate(140%);
+  border:1px solid rgba(226,232,240,0.9);
+  border-radius:999px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.06),0 8px 24px rgba(15,23,42,0.06);
+}
+.coin-header a.coin-home{
+  display:inline-flex;
+  align-items:center;
+  gap:0.45rem;
+  padding:0.5rem 0;
+  background:none;
+  color:#000;
+  font-size:0.9rem;
+  font-weight:600;
+  text-decoration:none;
+  box-shadow:none;
+  transition:opacity 0.15s ease;
+}
+.coin-header a.coin-home:hover{
+  background:none;
+  box-shadow:none;
+  text-decoration:underline;
+}
+.coin-header a.coin-home .coin-arrow{
+  transition:transform 0.15s ease;
+}
+.coin-header a.coin-home:hover .coin-arrow{
+  transform:translateX(-3px);
+}
+.coin-head-left{
+  display:flex;
+  align-items:center;
+  gap:1.1rem;
+}
+.coin-brand{
+  display:inline-flex;
+  align-items:center;
+  gap:0.5rem;
+  color:#64748b;
+  font-size:0.85rem;
+  font-weight:600;
+  letter-spacing:0.02em;
+  white-space:nowrap;
+}
+.coin-brand::before{
+  content:"";
+  width:0.5rem;
+  height:0.5rem;
+  border-radius:50%;
+  background:linear-gradient(135deg,#3b82f6 0%,#8b5cf6 100%);
+}
+.sponsor-panel{
+  width:min(48rem,100%);
+  margin:0.25rem auto 1rem;
+  padding:0.8rem 1rem;
+  border:1px solid #ccc;
+  border-radius:6px;
+  background:#f8fafc;
+  color:#334155;
+  font-size:0.9rem;
+  line-height:1.5;
+  text-align:center;
+}
+.sponsor-panel[hidden]{
+  display:none;
+}
+.sponsor-panel p{
+  margin:0.2rem 0;
+}
+.sponsor-panel .sponsor-addr{
+  display:inline-block;
+  margin:0.4rem 0;
+  padding:0.45rem 0.6rem;
+  border:1px solid #ccc;
+  border-radius:4px;
+  background:#fff;
+  font-family:Consolas,Menlo,monospace;
+  font-size:0.85rem;
+  word-break:break-all;
+  cursor:pointer;
+  user-select:all;
+}
+.sponsor-panel .sponsor-state{
+  color:#475569;
+  min-height:1.2em;
+}
+.coin-footer{
+  width:100%;
+  margin-top:2rem;
+  padding:1.25rem 1rem;
+  text-align:center;
+  font-size:0.875rem;
+  color:#666;
+  border-top:1px solid #e5e5e5;
+}
+.coin-footer a{
+  color:#333;
+  text-decoration:none;
+}
+.coin-footer a:hover{
+  text-decoration:underline;
+}
+.coin-footer .coin-foot-sep{
+  color:#bbb;
+}
+.coin-info{
+  max-width:70ch;
+  margin:1.75rem auto 0;
+  text-align:left;
+  color:#334155;
+  font-size:1rem;
+  line-height:1.75;
+}
+.coin-info h3{
+  margin:1.75rem 0 0.6rem;
+  font-size:1.15rem;
+  font-weight:600;
+  color:#0f172a;
+  text-align:left;
+}
+.coin-info h3:first-of-type{
+  margin-top:0;
+}
+.coin-info p{
+  margin:0 0 0.9rem;
+  text-align:left;
+}
+.coin-info ul.coin-sites{
+  margin:0;
+  padding-left:1.2rem;
+  list-style:disc;
+}
+.coin-info ul.coin-sites li{
+  margin:0.3rem 0;
+  overflow-wrap:break-word;
+}
+.coin-info a{
+  color:#2563eb;
+  text-decoration:none;
+}
+.coin-info a:hover{
+  text-decoration:underline;
+}
+.coin-code{
+  margin-top:1.5rem;
+  padding:1rem;
+  background:#0f172a;
+  color:#e2e8f0;
+  border-radius:0.75rem;
+  text-align:left;
+  overflow-x:auto;
+  white-space:pre;
+  font-family:ui-monospace,Consolas,Menlo,monospace;
+  font-size:0.85rem;
+  line-height:1.5;
+}
+.coin-code code{
+  background:none;
+  color:inherit;
+  white-space:inherit;
+}
+.coin-code-wrap{
+  position:relative;
+}
+.coin-copy{
+  position:absolute;
+  top:0.45rem;
+  right:0.45rem;
+  padding:0.2rem 0.55rem;
+  background:rgba(15,23,42,0.85);
+  color:#cbd5e1;
+  border:1px solid #334155;
+  border-radius:4px;
+  font-family:ui-monospace,Consolas,Menlo,monospace;
+  font-size:0.72rem;
+  font-weight:600;
+  line-height:1.4;
+  cursor:pointer;
+  opacity:0.8;
+}
+.coin-copy:hover,
+.coin-copy:focus-visible{
+  opacity:1;
+  background:#1e293b;
+}
+.coin-copy.done{
+  color:#86efac;
+  border-color:#166534;
+  opacity:1;
+}
+@media (max-width:480px){
+  .coin-brand{display:none;}
+}
+.head a.nav-pill{display:inline-flex;align-items:center;gap:0.45rem;height:auto;margin:0 0.25rem;padding:0.5rem 0.6rem;background:none;color:#000;font-size:0.9rem;font-weight:600;text-decoration:none;border-radius:0;box-shadow:none;transition:opacity 0.15s ease;}.head a.nav-pill:hover{background:none;box-shadow:none;text-decoration:underline;}.head a.nav-pill .nav-arrow{transition:transform 0.15s ease;}.head a.nav-pill:hover .nav-arrow{transform:translateX(-3px);}.sponsor-panel{width:min(48rem,100%);margin:0.25rem 0 1rem;padding:0.8rem 1rem;border:1px solid #ccc;border-radius:6px;background:#f8fafc;color:#334155;font-size:0.9rem;line-height:1.5;text-align:center;}.sponsor-panel[hidden]{display:none;}.sponsor-panel p{margin:0.2rem 0;}.sponsor-panel .sponsor-addr{display:inline-block;margin:0.4rem 0;padding:0.45rem 0.6rem;border:1px solid #ccc;border-radius:4px;background:#fff;font-family:Consolas,Menlo,monospace;font-size:0.85rem;word-break:break-all;cursor:pointer;user-select:all;}.sponsor-panel .sponsor-state{color:#475569;min-height:1.2em;}
+</style>
 </head>
 <body>
+<!-- chrome:start -->
+<div class="head">
+	<div class="head-i">
+		<a class="nav-pill" href="index.html"><span class="nav-arrow">←</span>Home</a>
+		<a class="nav-pill" href="g7.html">Prev</a>
+		<a class="nav-pill" href="g5.html">Next</a>
+		<a class="nav-pill" href="#" id="sponsor-link" aria-controls="sponsor-panel" aria-expanded="false">Sponsor</a>
+	</div>
+	<div class="pushright"></div>
+	<label for="toggle-checkbox"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></label>
+</div>
+<div class="head-placeholder"></div>
+<input type="checkbox" id="toggle-checkbox">
+<div id="head-c-p" class="head-c-p">
+	<label for="toggle-checkbox" class="head-l">❎︎ </label>
+	<a href="search.html"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M14.386 14.386l4.0877 4.0877-4.0877-4.0877c-2.9418 2.9419-7.7115 2.9419-10.6533 0-2.9419-2.9418-2.9419-7.7115 0-10.6533 2.9418-2.9419 7.7115-2.9419 10.6533 0 2.9419 2.9418 2.9419 7.7115 0 10.6533z" stroke="currentColor" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+	<a href="/AboutUs.html">About US</a>
+	<a href="/JoinUs.html">Join Us</a>
+	<a href="https://c261018.gt.tc">Contact Us</a>
+</div>
+<div id="sponsor-panel" class="sponsor-panel" hidden>
+	<p>Sponsorship welcome. This site accepts Bitcoin (BTC).</p>
+	<code id="sponsor-addr" class="sponsor-addr" title="Click to select and copy">bc1qlm5e3a0gm9hpul0z38ve07q9f3z477ranvz9vm</code>
+	<p id="sponsor-state" class="sponsor-state">Click the address to copy it.</p>
+</div>
+<!-- chrome:end -->
+
 	<div class="page-title">
 		<h1>Paper Wallet Generators</h1>
 		<p>What each tool lets you check.</p>
@@ -25,7 +259,7 @@
 				<p>Safety is settled in three moments, none of them the printing: how the number was picked, whether the machine could tell anyone, and whether anything else kept a copy.</p>
 				<h3>2. Whose randomness</h3>
 				<p>Every generator answers one question first: where did the bits come from. A browser has one honest source, crypto.getRandomValues(). The snippet models the classic wrong answer, a page seeded from its own clock.</p>
-				<pre class="coin-code"><code>import random
+				<div class="coin-code-wrap"><pre class="coin-code"><code>import random
 
 # A page that seeds itself from the clock has far less to hide than the
 # 256 bits of its output suggests. NOW stands in for the second it loaded.
@@ -57,13 +291,13 @@ recovered after 200001 of 400000 guesses
 the guess that lands is second 1780000000, which is 0 off
 plus or minus four days    is 2 ^ 19 keys, 0.4 million guesses
 one year of seconds        is 2 ^ 25 keys, 31.5 million guesses
-every second since block 0 is 2 ^ 30 keys, 549.0 million guesses</code></pre>
+every second since block 0 is 2 ^ 30 keys, 549.0 million guesses</code></pre><button type="button" class="coin-copy" title="Copy this code block" aria-label="Copy this code block">Copy</button></div>
 				<p>The key came out 256 bits and the seed was one second, so the recovery cost two hundred thousand tries. Knowing roughly when a wallet was made shrinks the guesswork to a day, a year, or every second since block zero. Wallets have been drained over exactly this bug.</p>
 				<h3>3. BitAddress audits itself</h3>
 				<p>bitaddress.org is not a service. Its front page is 162 bytes of markup holding one instruction, a pointer to a file named this:</p>
 				<p><strong>bitaddress.org-v3.3.0-SHA256-dec17c07685e1870960903d8f58090475b25af946fe95a734f88408cef4aa194.html</strong></p>
 				<p>The long middle of that name is the SHA256 of the file behind it. The copy pulled while writing this page is 937,206 bytes and hashes to the value in its own filename; one altered byte at offset 2000 moves it to 8326682b7c0451ab25f9c88f315af308. You are comparing two strings, not trusting a website.</p>
-				<pre class="coin-code"><code>import hashlib
+				<div class="coin-code-wrap"><pre class="coin-code"><code>import hashlib
 
 # A stand in for the generator page, so this snippet runs anywhere. The
 # real file is one html page of 937206 bytes; its counts are in the text.
@@ -89,7 +323,7 @@ print(len(clean), 'digits of fingerprint,', len(clean) * 4, 'bits')
 0 x fetch(
 the page fingerprints to caf92defe7ec00741d645be7785a80bf
 one byte of it changed    8dada1552b4de67a9a271458985ef078
-64 digits of fingerprint, 256 bits</code></pre>
+64 digits of fingerprint, 256 bits</code></pre><button type="button" class="coin-copy" title="Copy this code block" aria-label="Copy this code block">Copy</button></div>
 				<p>In the real file: 30 uses of crypto.getRandomValues, 33 of window.crypto, zero of XMLHttpRequest and zero of fetch, so nothing in it talks to a server. Math.random appears ten times, but only after both good sources fail and the file sets its unsafePRNG flag, plus a primality test and a throwaway password.</p>
 				<p>SegWit, bech32, multisig, locktime, BIP32 and mnemonic do not occur in those bytes: it prints legacy addresses and compressed keys and offers BIP38. Of its seven tabs, Split breaks one key into a threshold of shares, and Brain turns a passphrase you invent into a key, the one method the wiki calls worse than useless. Every click and mousemove feeds its own seed pool, and ?testnet=1 runs a print and sweep cycle with money worth nothing.</p>
 				<h3>4. coinb.in, a wallet in a generator's clothes</h3>
@@ -98,7 +332,7 @@ one byte of it changed    8dada1552b4de67a9a271458985ef078
 				<h3>5. The Ethereum side</h3>
 				<p>For a printed Ethereum key the name people repeat is MyEtherWallet. Start from mewwallet.com, MEW's own app page, and follow the www.myetherwallet.com link it publishes instead of a search result: a domain mistyped by two letters lands on a page that wants the key you are about to print.</p>
 				<p>An Ethereum address is forty hex characters whose mixed case is itself the checksum, so a smeared line destroys information with no context to recover it from. Print large, print laser. Then the failure with no Bitcoin analogue.</p>
-				<pre class="coin-code"><code>gwei, eth = 10 ** 9, 10 ** 18
+				<div class="coin-code-wrap"><pre class="coin-code"><code>gwei, eth = 10 ** 9, 10 ** 18
 
 # Prices drift, so read these as one afternoon's numbers and look up the
 # real ones. The shape of the answer below holds at any price.
@@ -119,14 +353,14 @@ a transfer of ether costs about 0.00042 ether
 a transfer of a token costs about 0.0013 ether
 a sheet with 5000 tokens and 0.0 ether moves 0 tokens
 a sheet with 5000 tokens and 0.00042 ether moves 0 tokens
-a sheet with 5000 tokens and 0.0013 ether moves 5000 tokens</code></pre>
+a sheet with 5000 tokens and 0.0013 ether moves 5000 tokens</code></pre><button type="button" class="coin-copy" title="Copy this code block" aria-label="Copy this code block">Copy</button></div>
 				<p>On a UTXO chain the fee comes out of the coins you are moving. On an account chain it is a separate balance, so an address that received only tokens cannot move them. Fund a gift for gas at the same moment you fund it for value.</p>
 				<h3>6. The one that closed</h3>
 				<p>bitcoinpaperwallet.com was the other name in this category. Its front page now reads: As of December 2025, BitcoinPaperWallet has been permanently discontinued, and for paper it points at bitaddress.org, the codebase it was built on.</p>
 				<p>Nothing was stolen, because nothing was held: the sheets still work and the coins were never on its server. What is gone is an official copy to compare against, which every mirror of a retired generator fills with code nobody can check.</p>
 				<h3>7. Dice, no computer</h3>
 				<p>The step that has to be random needs no machine at all: a die holds 2.585 bits a roll, and fifty rolls is three minutes with something from a board game.</p>
-				<pre class="coin-code"><code>import hashlib
+				<div class="coin-code-wrap"><pre class="coin-code"><code>import hashlib
 import math
 
 # Fifty rolls of a die you are holding, in the order they came up.
@@ -157,7 +391,7 @@ read as one number: 129 bits
 squeezing that into 128 bits costs 1.2 of them
 the 16 bytes left over: 20b309b8350b5ba1e083526d7711c996
 [261, 1218, 880, 848, 1453, 1671, 1040, 850, 875, 1476, 915, 365]
-twelve numbers, each one line of the 2048 word list</code></pre>
+twelve numbers, each one line of the 2048 word list</code></pre><button type="button" class="coin-copy" title="Copy this code block" aria-label="Copy this code block">Copy</button></div>
 				<p>That is a base six number trimmed to the 128 bits a standard phrase holds, plus four checksum bits that make it twelve words. Roll and write the numbers down first, convert what is already on paper, then convert a second time and compare. A conversion bug produces an empty wallet, which is a bad afternoon and not a loss; a generator bug produces a wallet someone else holds. And a badly molded or loaded die gives less than 2.585 bits.</p>
 				<h3>8. Before you print</h3>
 				<p>Use a machine with no network route and no cloud sync holding your documents, and treat the printer as part of the machine: laser printers keep job images, smart inkjets carry a radio, and a phone printing from a photo puts your key in an album that syncs.</p>
@@ -183,6 +417,94 @@ twelve numbers, each one line of the 2048 word list</code></pre>
 		</div>
 
 	</div>
-	<script src="/js/coin-chrome.js" data-header="off"></script>
+<!-- chrome:start -->
+<div class="coin-footer"><a href="/AboutUs.html">About Us</a><span class="coin-foot-sep"> | </span><a href="/JoinUs.html">Join Us</a></div>
+<!-- chrome:end -->
+<script>
+(function () {
+	var link = document.getElementById('sponsor-link');
+	var panel = document.getElementById('sponsor-panel');
+	var addr = document.getElementById('sponsor-addr');
+	var state = document.getElementById('sponsor-state');
+	if (!link || !panel || !addr || !state) { return; }
+	link.addEventListener('click', function (e) {
+		e.preventDefault();
+		panel.hidden = !panel.hidden;
+		link.setAttribute('aria-expanded', String(!panel.hidden));
+	});
+	addr.addEventListener('click', function () {
+		var range = document.createRange();
+		range.selectNodeContents(addr);
+		var sel = window.getSelection();
+		sel.removeAllRanges();
+		sel.addRange(range);
+		function copied() {
+			state.textContent = 'Address copied. Thank you.';
+		}
+		function manual() {
+			state.textContent = 'Address selected. Press Ctrl+C to copy.';
+		}
+		function copyFallback() {
+			try {
+				document.execCommand('copy') ? copied() : manual();
+			} catch (err) {
+				manual();
+			}
+		}
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(addr.textContent).then(copied, copyFallback);
+		} else {
+			copyFallback();
+		}
+	});
+})();
+</script>
+<script>
+(function () {
+	var buttons = document.querySelectorAll('.coin-copy');
+	Array.prototype.forEach.call(buttons, function (btn) {
+		var wrap = btn.parentNode;
+		var pre = wrap ? wrap.querySelector('pre.coin-code') : null;
+		if (!pre) { return; }
+		function reset() {
+			setTimeout(function () {
+				btn.textContent = 'Copy';
+				btn.classList.remove('done');
+			}, 1500);
+		}
+		function done() {
+			btn.textContent = 'Copied';
+			btn.classList.add('done');
+			reset();
+		}
+		function fallback() {
+			var range = document.createRange();
+			range.selectNodeContents(pre);
+			var sel = window.getSelection();
+			sel.removeAllRanges();
+			sel.addRange(range);
+			var ok = false;
+			try {
+				ok = document.execCommand('copy');
+			} catch (err) {
+				ok = false;
+			}
+			if (ok) {
+				done();
+			} else {
+				btn.textContent = 'Press Ctrl+C';
+				reset();
+			}
+		}
+		btn.addEventListener('click', function () {
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(pre.textContent).then(done, fallback);
+			} else {
+				fallback();
+			}
+		});
+	});
+})();
+</script>
 </body>
 </html>
