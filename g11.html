@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Bitcoin Core: The Reference Node - pu369.com</title>
+	<meta name="description" content="Bitcoin Core as a full node: what bitcoind checks and stores, the genesis block parsed byte by byte in plain Python, the proof of work target behind bits 0x1d00ffff, block files and chainstate on disk, descriptor-only wallets, the local RPC port, and why mining moved out of the node.">
+	<meta name="keywords" content="Bitcoin Core, full node, bitcoind, bitcoin-cli, bitcoin-qt, consensus rules, genesis block, block header, merkle root, double SHA-256, proof of work, target, difficulty, chainstate, UTXO set, pruning, assumevalid, descriptor wallet, RPC cookie, getblocktemplate">
+	<link href="/css/main.css" rel="stylesheet">
+	<script src="/js/nav.js"></script>
+</head>
+<body>
+	<div class="page-title">
+		<h1>Bitcoin Core</h1>
+		<p>The reference node: every block checked, no coin mined.</p>
+	</div>
+
+	<div class="row">
+
+		<div class="cell">
+			<div class="coin-info">
+				<h3>1. A node that checks everything</h3>
+				<p>Bitcoin Core is the reference implementation of Bitcoin, descended from the client Satoshi Nakamoto released in 2009. What makes it a full node is the work it does not delegate: it downloads every block, checks every signature, every amount and every proof of work against the consensus rules, and keeps the resulting state, so any wallet can ask what an address holds without trusting a server. The package contains bitcoind, the daemon; bitcoin-qt, the same node with a window; bitcoin-cli, a client for its RPC interface; and the wallet. Run it and it also relays transactions and serves blocks to other nodes, by default on port 8333.</p>
+				<h3>2. The block header, taken apart</h3>
+				<p>Everything the software does ends in one 80-byte structure. The genesis block is small enough to keep whole on this page, so here it is, parsed byte by byte with nothing but the standard library.</p>
+				<pre class="coin-code"><code>import hashlib
+from datetime import datetime, timezone
+
+RAW = bytes.fromhex(
+    '0100000000000000000000000000000000000000000000000000000000000000000000'
+    '003ba3edfd7a7b12b27ac72c3e67768f617fc81bc3888a51323a9fb8aa4b1e5e4a29ab'
+    '5f49ffff001d1dac2b7c01010000000100000000000000000000000000000000000000'
+    '00000000000000000000000000ffffffff4d04ffff001d0104455468652054696d6573'
+    '2030332f4a616e2f32303039204368616e63656c6c6f72206f6e206272696e6b206f66'
+    '207365636f6e64206261696c6f757420666f722062616e6b73ffffffff0100f2052a01'
+    '000000434104678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f'
+    '61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5f'
+    'ac00000000')
+
+
+def u32(b):
+    return int.from_bytes(b, 'little')
+
+
+header = RAW[:80]
+stamp = u32(header[68:72])
+digest = hashlib.sha256(hashlib.sha256(header).digest()).digest()
+print('the whole genesis block is', len(RAW), 'bytes; the header is 80')
+print('version', u32(header[:4]), '| previous block %064x' % u32(header[4:36]))
+print('merkle root %064x' % u32(header[36:68]))
+when = datetime.fromtimestamp(stamp, timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
+print('time', stamp, '=', when)
+print('bits %08x | nonce %d' % (u32(header[72:76]), u32(header[76:80])))
+print('hash %064x' % u32(digest))
+
+script = RAW[123:123 + RAW[122]]
+pushes, pos = [], 0
+while pos &lt; len(script):
+    size = script[pos]
+    pushes.append(script[pos + 1:pos + 1 + size])
+    pos += 1 + size
+print('the coinbase script holds', len(pushes), 'pushes')
+print('the last one says:', pushes[-1].decode())
+coinbase = RAW[81:]
+print('its hash equals the merkle root:',
+      hashlib.sha256(hashlib.sha256(coinbase).digest()).digest() == header[36:68])
+
+
+# output
+the whole genesis block is 285 bytes; the header is 80
+version 1 | previous block 0000000000000000000000000000000000000000000000000000000000000000
+merkle root 4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b
+time 1231006505 = 2009-01-03 18:15:05 UTC
+bits 1d00ffff | nonce 2083236893
+hash 000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f
+the coinbase script holds 3 pushes
+the last one says: The Times 03/Jan/2009 Chancellor on brink of second bailout for banks
+its hash equals the merkle root: True</code></pre>
+				<p>Every integer in a header is little-endian, which is why the hash is printed reversed: the bytes on the wire read one way, the block hash people quote reads the other. The previous block field is the link that makes the chain. The merkle root stands for the transactions below, and with one transaction it is simply that transaction's hash. Time, bits and nonce are the mining fields.</p>
+				<h3>3. The work a header must prove</h3>
+				<p>A header is accepted only if the double SHA-256, read as an integer, is at or below the target packed into bits. The packing is a one-byte exponent and a three-byte mantissa, a float written in base 256.</p>
+				<pre class="coin-code"><code>BITS = 0x1d00ffff
+EXP = BITS &gt;&gt; 24
+MANT = BITS &amp; 0xffffff
+TARGET = MANT &lt;&lt; (8 * (EXP - 3))
+print('bits %08x = exponent %d, mantissa %06x' % (BITS, EXP, MANT))
+print('target %064x' % TARGET)
+print('genesis hash %064x' % u32(digest))
+print('genesis is at or below the target:', u32(digest) &lt;= TARGET)
+SPACE = (1 &lt;&lt; 256) - 1
+print('at that target one hash in {:,} passes'.format(SPACE // TARGET))
+
+
+# output
+bits 1d00ffff = exponent 29, mantissa 00ffff
+target 00000000ffff0000000000000000000000000000000000000000000000000000
+genesis hash 000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f
+genesis is at or below the target: True
+at that target one hash in 4,295,032,833 passes</code></pre>
+				<p>That target is the easiest Bitcoin ever used, roughly one hash in 4.3 billion. Today's targets are many orders of magnitude smaller, and the check is identical. The node asserts it for every block it receives; a block that misses its target is rejected no matter who mined it.</p>
+				<h3>4. What a full node keeps</h3>
+				<p>Validating the chain means keeping enough to validate the next block. Blocks live in flat files named blk00000.dat and up, each block behind a small record header. An index maps block hashes to offsets in those files, and the chainstate holds the unspent outputs, the set of coins that exist right now. peers.dat remembers addresses worth dialing, and the RPC password, a cookie file, sits beside them.</p>
+				<pre class="coin-code"><code>MAGIC = bytes.fromhex('f9beb4d9')
+record = MAGIC + len(RAW).to_bytes(4, 'little') + RAW
+print('a block record begins with 4 magic bytes and a 4 byte size')
+print('magic', record[:4].hex(), '| size', u32(record[4:8]))
+print('then the block itself, %d bytes' % u32(record[4:8]))
+print('the genesis record in blk00000.dat is', len(record), 'bytes')
+
+
+# output
+a block record begins with 4 magic bytes and a 4 byte size
+magic f9beb4d9 | size 285
+then the block itself, 285 bytes
+the genesis record in blk00000.dat is 293 bytes</code></pre>
+				<p>The data directory is ~/.bitcoin on Linux, ~/Library/Application Support/Bitcoin on macOS and %APPDATA%\Bitcoin on Windows. Pruning with -prune keeps the chainstate and recent blocks while deleting old block files: the node still validates everything and can no longer serve history. assumevalid skips signature checks below a built-in hash but still checks proof of work and amounts, and -blocksonly stops relaying other people's transactions.</p>
+				<h3>5. The wallet, the port, and the missing miner</h3>
+				<p>The node and the wallet are separate parts of one package. No wallet is created until you ask for one, and since version 30 the only format is the descriptor wallet, an SQLite file whose keys are described by a short script template. Older wallet.dat files in Berkeley DB cannot be loaded at all; they had to be migrated before version 30.</p>
+				<p>The RPC port, 8332, listens on 127.0.0.1 only by default and authenticates with a cookie in the data directory that bitcoin-cli reads for you. Opening that port to the internet is how nodes get drained: wallet calls spend money, and the cookie is the only password. For the same reason the node will not help you mine. The last CPU miner left the code long ago. The node's part is to hand out block templates, through getblocktemplate or the mining interface added in version 30, and to verify whatever comes back. Filling a nonce and hashing it is the miner's half of the job, and that is the next page.</p>
+				<h3>Reference</h3>
+				<ul class="coin-sites">
+					<li><a href="https://bitcoincore.org/" target="_blank" rel="noopener noreferrer">downloads and release notes</a></li>
+					<li><a href="https://github.com/bitcoin/bitcoin" target="_blank" rel="noopener noreferrer">the source</a></li>
+					<li><a href="https://developer.bitcoin.org/reference/block_chain.html" target="_blank" rel="noopener noreferrer">the block chain reference</a></li>
+					<li><a href="/g12.html" rel="noopener">the program that hashes the header</a></li>
+					<li><a href="/g8.html" rel="noopener">proof of work in slow motion</a></li>
+					<li><a href="/g7.html" rel="noopener">a transaction taken apart</a></li>
+				</ul>
+			</div>
+		</div>
+
+	</div>
+	<script src="/js/coin-chrome.js" data-header="off"></script>
+</body>
+</html>

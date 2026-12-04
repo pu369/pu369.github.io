@@ -1,5 +1,5 @@
 (function nav(){
-	var MAX_PAGE=10;	// highest g page in the chain; bump it when a new page is added
+	var MAX_PAGE=12;	// highest g page in the chain; bump it when a new page is added
 	var m=window.location.pathname.match(/g(\d+)\.html$/);
 	var cur=m?parseInt(m[1],10):0;
 	var pre='#';

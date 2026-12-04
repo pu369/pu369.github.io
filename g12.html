@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+	<meta name="google" content="notranslate">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>CGMiner: The Classic SHA-256 Miner - pu369.com</title>
+	<meta name="description" content="CGMiner as it works: a pool job decoded into a coinbase, merkle root and 80-byte header; the nonce loop on a regtest target; extranonce handling; the JSON control API on port 4028; configuration, failover, and why most ASIC owners run vendor firmware instead.">
+	<meta name="keywords" content="CGMiner, mining software, ASIC miner, stratum, pool mining, share, nonce, block header, merkle root, coinbase, extranonce, SHA-256, double SHA-256, cgminer.conf, API port 4028, GPLv3, Con Kolivas, getblocktemplate, solo mining">
+	<link href="/css/main.css" rel="stylesheet">
+	<script src="/js/nav.js"></script>
+</head>
+<body>
+	<div class="page-title">
+		<h1>CGMiner</h1>
+		<p>The classic miner: a pool job in, shares out.</p>
+	</div>
+
+	<div class="row">
+
+		<div class="cell">
+			<div class="coin-info">
+				<h3>1. What CGMiner is</h3>
+				<p>CGMiner is an open source miner written in C and published under the GPLv3 by Con Kolivas. It is multi-threaded and multi-pool: it stores several pool configurations and fails over between them, drives ASIC and FPGA boards through per-model drivers, hands work to each chip, checks the results that come back, and exposes a JSON control interface on port 4028. Pools speak stratum; the program reads the same settings from cgminer.conf as from its command line; official downloads are source tarballs and builds for a short list of Linux targets. It descends from the first open CPU miners, served the first ASIC generation as the standard userspace program, and today lives mostly on older or open hardware, because new machines ship vendor firmware of their own.</p>
+				<h3>2. The only product: a hash below target</h3>
+				<p>Whatever else it does, the program exists to find a nonce that makes an 80-byte header hash small enough. This toy header uses the regtest difficulty, which asks so little that two tries suffice; a real job's target is tens of orders of magnitude smaller.</p>
+				<pre class="coin-code"><code>import hashlib
+
+
+def dsha(b):
+    return hashlib.sha256(hashlib.sha256(b).digest()).digest()
+
+
+VERSION = (1).to_bytes(4, 'little')
+PREV = bytes(32)
+MERKLE = bytes.fromhex('3ba3edfd7a7b12b27ac72c3e67768f617fc81bc3888a51323a9fb8aa4b1e5e4a')
+NTIME = (0x5f4a0000).to_bytes(4, 'little')
+BITS = (0x207fffff).to_bytes(4, 'little')
+TARGET = 0x7fffff &lt;&lt; (8 * (0x20 - 3))
+
+
+def header(nonce):
+    return VERSION + PREV + MERKLE + NTIME + BITS + nonce.to_bytes(4, 'little')
+
+
+nonce = 0
+while int.from_bytes(dsha(header(nonce)), 'little') &gt; TARGET:
+    nonce += 1
+found = int.from_bytes(dsha(header(nonce)), 'little')
+print('regtest target %064x' % TARGET)
+print('nonce %d passed after %d tries' % (nonce, nonce + 1))
+print('hash %064x' % found)
+print('a real job uses a target tens of orders of magnitude smaller;')
+print('the miner simply keeps walking the same 32 bit counter')
+
+
+# output
+regtest target 7fffff0000000000000000000000000000000000000000000000000000000000
+nonce 1 passed after 2 tries
+hash 540781ee58e2b000ce0ad1b3724dafae6a322583e09fab3f3c4748dac8fa4187
+a real job uses a target tens of orders of magnitude smaller;
+the miner simply keeps walking the same 32 bit counter</code></pre>
+				<p>A chip does not hash the header from scratch on every try. Most of the header is fixed, so the first SHA-256 compression block is computed once and each nonce costs little more than one more compression. The counter itself is only 32 bits, which a modern ASIC exhausts in a fraction of a second, so pools rotate the coinbase and the clock instead of relying on the nonce space.</p>
+				<h3>3. A job turned into bytes</h3>
+				<p>A pool does not send a block. It sends a recipe: a job id, the previous hash, the two halves of a coinbase transaction with a gap for the pool's extranonce1 and the miner's extranonce2, a short list of hashes that compresses the rest of the block's transactions, and the header fields. The miner assembles the coinbase, hashes it, folds in the branch, and owns an 80-byte header; every nonce it will try is that header with four bytes changed.</p>
+				<pre class="coin-code"><code>job = {'job_id': 'f00d', 'version': '20000000',
+       'prevhash': '00' * 32, 'nbits': '207fffff', 'ntime': '5f4a0000'}
+coinb1 = '0100000001' + '00' * 32 + 'ffffffff' + '0c' + '034a5f00'
+coinb2 = ('ffffffff' + '01' + '00f2052a01000000' + '19' + '76a914' +
+          '11' * 20 + '88ac' + '00000000')
+b1, b2 = '08000000', '00000001'      # pool's and miner's extra nonces
+branches = [dsha(b'other tx one').hex(), dsha(b'other tx two').hex()]
+
+coinbase = bytes.fromhex(coinb1 + b1 + b2 + coinb2)
+txid = dsha(coinbase)
+root = txid
+for branch in branches:
+    root = dsha(root + bytes.fromhex(branch))
+print('coinbase', len(coinbase), 'bytes; txid', txid[::-1].hex()[:16], '...')
+print('merkle root', root[::-1].hex())
+header = (bytes.fromhex(job['version'])[::-1] + bytes.fromhex(job['prevhash']) +
+          root + bytes.fromhex(job['ntime'])[::-1] +
+          bytes.fromhex(job['nbits'])[::-1] + (0).to_bytes(4, 'little'))
+print('header', len(header), 'bytes:', header.hex()[:40], '...')
+print('then the counter goes in the last four bytes, and hashing starts')
+
+
+# output
+coinbase 97 bytes; txid 5fa8696502f9c56d ...
+merkle root c0b5e18992945c36ee992df41b8919cebc495d39860ffe457f9fe1a4546af1a8
+header 80 bytes: 0000002000000000000000000000000000000000 ...
+then the counter goes in the last four bytes, and hashing starts</code></pre>
+				<p>The gap matters. Changing extranonce2 changes the coinbase, the merkle root and therefore the whole header, which gives one connection a practically endless supply of work. When a hash lands below the much easier share target, the miner reports the job id, extranonce2, time and nonce to the pool. The pool repeats this assembly, checks the share, and credits the worker; only a share that also beats the network target becomes a block.</p>
+				<h3>4. Watching and steering it</h3>
+				<p>Start it with --api-listen and the program answers JSON on TCP port 4028. The commands are plain words: summary, devs, pools, stats, switchpool, addpool, disable, enable, restart, quit, and several can be chained with +. Each reply names the command and carries its fields; summary reports hashrate, accepted and rejected shares, hardware errors and the active pool, while devs breaks the same numbers down per board, with temperature and fan speed. api-allow limits which addresses may connect; by default the socket is local only, and it should stay that way, because the API can stop and reconfigure the miner as readily as it reports on it.</p>
+				<h3>5. Before you point one at a pool</h3>
+				<p>Mining rewards follow shares, and shares are accounted by the pool, so choose the pool as carefully as the miner. The hardware decides the economics: a SHA-256 ASIC pulls hundreds or thousands of watts, needs stable power and real cooling, and makes noise like a server rack. Download CGMiner from the official site or the project's GitHub tree and be suspicious of prebuilt binaries from anywhere else. And remember that the machine only wins a block at network difficulty; in a pool, the pool wins blocks and divides the proceeds.</p>
+				<h3>Reference</h3>
+				<ul class="coin-sites">
+					<li><a href="https://github.com/ckolivas/cgminer" target="_blank" rel="noopener noreferrer">the source, ASIC-README and API-README</a></li>
+					<li><a href="http://ck.kolivas.org/apps/cgminer/" target="_blank" rel="noopener noreferrer">official downloads</a></li>
+					<li><a href="https://github.com/ckolivas/cgminer/blob/master/API-README" target="_blank" rel="noopener noreferrer">the control API in full</a></li>
+					<li><a href="/g11.html" rel="noopener">the node that checks the result</a></li>
+					<li><a href="/g8.html" rel="noopener">the target and the search</a></li>
+					<li><a href="/bitcoin.html" rel="noopener">the coin being mined</a></li>
+				</ul>
+			</div>
+		</div>
+
+	</div>
+	<script src="/js/coin-chrome.js" data-header="off"></script>
+</body>
+</html>
